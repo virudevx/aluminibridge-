@@ -34,14 +34,17 @@ export function CardHeader({
 }
 
 export function CardTitle({
+  id,
   className,
   children,
 }: {
+  id?: string;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <h2
+      id={id}
       className={cn(
         "text-lg font-semibold tracking-tight text-[#111827]",
         className

@@ -1,6 +1,7 @@
 import type {
   InputHTMLAttributes,
   ReactNode,
+  Ref,
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
@@ -83,10 +84,15 @@ export function TextInput({
 export function TextArea({
   className,
   hasError,
+  ref,
   ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & { hasError?: boolean }) {
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  hasError?: boolean;
+  ref?: Ref<HTMLTextAreaElement>;
+}) {
   return (
     <textarea
+      ref={ref}
       className={cn(
         "w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-slate-400 transition-colors disabled:bg-slate-50 disabled:text-slate-500",
         hasError
