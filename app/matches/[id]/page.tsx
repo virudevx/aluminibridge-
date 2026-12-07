@@ -1,38 +1,40 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getAlumniRepository } from "@/lib/data/repository";
+import { DemoNotice } from "@/components/layout/DemoNotice";
 import { PageShell } from "@/components/layout/PageShell";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { LoadingState } from "@/components/ui/LoadingState";
-import { buttonLinkClass } from "@/components/ui/Button";
+import { MatchDetailView } from "@/components/matches/MatchDetailView";
 
-async function MatchDetailBody({
+export const metadata: Metadata = {
+  title: "Match Detail & Shared-Context Graph",
+  description:
+    "Inspect score breakdown, shared-context graph paths, and responsible outreach guidance.",
+};
+
+async function MatchDetailLoader({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Match Detail — {id}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm text-[#475569]">
-        <p>Score breakdown and shared-context graph will render here in Phase 5.</p>
-        <Link href="/matches" className={buttonLinkClass("outline", "sm")}>
-          Back to Matches
-        </Link>
-      </CardContent>
-    </Card>
-  );
+  const repo = getAlumniRepository();
+  const alumni = await repo.getPublicAlumniById(id);
+
+  if (!alumni) {
+    notFound();
+  }
+
+  return <MatchDetailView alumni={alumni} />;
 }
 
-export default function MatchDetailPlaceholderPage(
-  props: PageProps<"/matches/[id]">
-) {
+export default function MatchDetailPage(props: PageProps<"/matches/[id]">) {
   return (
-    <PageShell>
-      <Suspense fallback={<LoadingState label="Loading match detail..." cards={1} />}>
-        <MatchDetailBody params={props.params} />
+    <PageShell className="space-y-6">
+      <DemoNotice />
+      <Suspense fallback={<LoadingState label="Loading alumni match details..." cards={2} />}>
+        <MatchDetailLoader params={props.params} />
       </Suspense>
     </PageShell>
   );

@@ -1,25 +1,19 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { DemoNotice } from "@/components/layout/DemoNotice";
 import { PageShell } from "@/components/layout/PageShell";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { buttonLinkClass } from "@/components/ui/Button";
+import { MatchesExplorer } from "@/components/matches/MatchesExplorer";
 
-export default function MatchesPlaceholderPage() {
+export const metadata: Metadata = {
+  title: "Ranked Alumni Matches",
+  description:
+    "View ranked, opted-in alumni with transparent compatibility scores, explanations, and shared skills.",
+};
+
+export default function MatchesPage() {
   return (
-    <PageShell>
-      <Card>
-        <CardHeader>
-          <CardTitle>Ranked Alumni Matches</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3 text-sm text-[#475569]">
-          <p>
-            Explainable ranked recommendations will appear here once the matching engine and results
-            experience are connected.
-          </p>
-          <Link href="/onboarding" className={buttonLinkClass("primary", "sm")}>
-            Go to Onboarding
-          </Link>
-        </CardContent>
-      </Card>
+    <PageShell className="space-y-6">
+      <DemoNotice />
+      <MatchesExplorer />
     </PageShell>
   );
 }
