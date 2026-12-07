@@ -1,9 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { POST as postMatches } from "@/app/api/matches/route";
 import { POST as postOutreach } from "@/app/api/outreach/route";
+import { POST as postHandoff } from "@/app/api/outreach/handoff/route";
 import { POST as postInteractions } from "@/app/api/interactions/route";
 import { POST as postAlumniJoin } from "@/app/api/alumni/join/route";
+import {
+  getAlumniRepository,
+  resetServerOutreachStateForTests,
+} from "@/lib/data/repository";
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
+import { resetHandoffRateLimitsForTests } from "@/lib/outreach/rate-limit";
 
 function jsonRequest(url: string, body: unknown): Request {
   return new Request(url, {
@@ -14,6 +20,10 @@ function jsonRequest(url: string, body: unknown): Request {
 }
 
 describe("API Route Contracts (Section 21.3)", () => {
+  beforeEach(() => {
+    resetHandoffRateLimitsForTests();
+    resetServerOutreachStateForTests();
+  });
   it("returns status 400 with field errors for invalid match requests", async () => {
     const res = await postMatches(
       jsonRequest("http://localhost/api/matches", {
@@ -162,5 +172,170 @@ describe("API Route Contracts (Section 21.3)", () => {
     expect(serialized).not.toContain("private.secret@example.invalid");
     expect(serialized).not.toContain("Private Phone Relay");
     expect(serialized).not.toContain("preferredContactMethod");
+  });
+});
+
+describe("Outreach Handoff API Contracts (Phase 6B.3)", () => {
+  beforeEach(() => {
+    resetHandoffRateLimitsForTests();
+    resetServerOutreachStateForTests();
+  });
+
+  it("returns 403 when channel consent is false", async () => {
+    const res = await postHandoff(
+      jsonRequest("http://localhost/api/outreach/handoff", {
+        studentProfileId: "student-test-1",
+        alumniId: "demo-alumni-22", // all consents false
+        channel: "whatsapp",
+        message: "Hi Pranav, quick question about data science.",
+      })
+    );
+    expect(res.status).toBe(403);
+    const data = await res.json();
+    expect(data.error.code).toBe("CHANNEL_NOT_CONSENTED");
+  });
+
+  it("returns 409 when alumnus is at capacity", async () => {
+    const res = await postHandoff(
+      jsonRequest("http://localhost/api/outreach/handoff", {
+        studentProfileId: "student-test-2",
+        alumniId: "demo-alumni-26", // currentRequests: 3, monthlyCapacity: 3
+        channel: "whatsapp",
+        message: "Hi Omkar, quick question about frontend interviews.",
+      })
+    );
+    expect(res.status).toBe(409);
+    const data = await res.json();
+    expect(data.error.code).toBe("ALUMNI_AT_CAPACITY");
+  });
+
+  it("returns 429 after the 11th request in an hour from one student", async () => {
+    const targets = [
+      "demo-alumni-01",
+      "demo-alumni-02",
+      "demo-alumni-03",
+      "demo-alumni-04",
+    ];
+    // 10 allowed requests across multiple alumni (max 3 per alumni pair/day)
+    for (let i = 0; i < 10; i++) {
+      const okRes = await postHandoff(
+        jsonRequest("http://localhost/api/outreach/handoff", {
+          studentProfileId: "rate-limit-student",
+          alumniId: targets[Math.floor(i / 3)],
+          channel: "whatsapp",
+          message: `Hi! Valid outreach draft ${i + 1}.`,
+        })
+      );
+      expect(okRes.status).toBe(200);
+    }
+
+    const eleventh = await postHandoff(
+      jsonRequest("http://localhost/api/outreach/handoff", {
+        studentProfileId: "rate-limit-student",
+        alumniId: "demo-alumni-05",
+        channel: "whatsapp",
+        message: "Hi! Eleventh attempt in the same hour.",
+      })
+    );
+    expect(eleventh.status).toBe(429);
+    const data = await eleventh.json();
+    expect(data.error.code).toBe("RATE_LIMITED");
+  });
+
+  it("returns 404 for unknown alumni ID and 400 for invalid message tokens", async () => {
+    const notFoundRes = await postHandoff(
+      jsonRequest("http://localhost/api/outreach/handoff", {
+        studentProfileId: "student-test-3",
+        alumniId: "missing-alumni-404",
+        channel: "whatsapp",
+        message: "Hello there!",
+      })
+    );
+    expect(notFoundRes.status).toBe(404);
+
+    const invalidMsgRes = await postHandoff(
+      jsonRequest("http://localhost/api/outreach/handoff", {
+        studentProfileId: "student-test-3",
+        alumniId: "demo-alumni-01",
+        channel: "gmail",
+        message: "Hi {{alumniFirstName}}, quick question.",
+      })
+    );
+    expect(invalidMsgRes.status).toBe(400);
+    const body = await invalidMsgRes.json();
+    expect(body.error.code).toBe("INVALID_MESSAGE");
+  });
+
+  it("returns 200 with no-recipient WhatsApp form for demo alumni and leaks no private fields outside url", async () => {
+    const waRes = await postHandoff(
+      jsonRequest("http://localhost/api/outreach/handoff", {
+        studentProfileId: "student-test-4",
+        alumniId: "demo-alumni-01",
+        savedMatchId: "saved-demo-alumni-01",
+        channel: "whatsapp",
+        message: "Hi Riya, quick frontend question.",
+      })
+    );
+    expect(waRes.status).toBe(200);
+    const waData = await waRes.json();
+    expect(waData.url.startsWith("https://wa.me/?text=")).toBe(true);
+    expect(waData.status).toBe("opened_in_channel");
+    expect(waData.email).toBeUndefined();
+    expect(waData.whatsappNumber).toBeUndefined();
+    expect(waData.linkedinUrl).toBeUndefined();
+
+    const gmailRes = await postHandoff(
+      jsonRequest("http://localhost/api/outreach/handoff", {
+        studentProfileId: "student-test-4",
+        alumniId: "demo-alumni-01",
+        channel: "gmail",
+        subject: "Campus Guidance",
+        message: "Hi Riya, quick frontend question.",
+      })
+    );
+    expect(gmailRes.status).toBe(200);
+    const gmailData = await gmailRes.json();
+    expect(gmailData.url).toContain("https://mail.google.com/mail/");
+    expect(gmailData.email).toBeUndefined();
+    expect(gmailData.linkedinUrl).toBeUndefined();
+  });
+
+  it("increments alumnus currentRequests exactly once when contacted is confirmed", async () => {
+    const repo = getAlumniRepository();
+    const before = await repo.getPublicAlumniById("demo-alumni-01");
+    const initialRequests = before?.currentRequests ?? 1;
+
+    const firstConfirm = await postInteractions(
+      jsonRequest("http://localhost/api/interactions", {
+        studentProfileId: "student-confirm-1",
+        alumniId: "demo-alumni-01",
+        score: 97,
+        status: "contacted",
+        channel: "whatsapp",
+      })
+    );
+    expect(firstConfirm.status).toBe(200);
+    const firstBody = await firstConfirm.json();
+    expect(firstBody.interaction.incrementedCapacity).toBe(true);
+    expect(firstBody.interaction.contactedAt).toBeTruthy();
+
+    const afterFirst = await repo.getPublicAlumniById("demo-alumni-01");
+    expect(afterFirst?.currentRequests).toBe(initialRequests + 1);
+
+    // Repeating contacted for same student+alumnus must not double-increment
+    const secondConfirm = await postInteractions(
+      jsonRequest("http://localhost/api/interactions", {
+        studentProfileId: "student-confirm-1",
+        alumniId: "demo-alumni-01",
+        score: 97,
+        status: "contacted",
+        channel: "gmail",
+      })
+    );
+    const secondBody = await secondConfirm.json();
+    expect(secondBody.interaction.incrementedCapacity).toBe(false);
+
+    const afterSecond = await repo.getPublicAlumniById("demo-alumni-01");
+    expect(afterSecond?.currentRequests).toBe(initialRequests + 1);
   });
 });

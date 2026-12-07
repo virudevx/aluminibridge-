@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { getAlumniRepository } from "@/lib/data/repository";
+import {
+  getAlumniRepository,
+  recordOutreachEvent,
+  updateServerMatchTracking,
+} from "@/lib/data/repository";
 import {
   formatZodErrors,
   interactionRequestSchema,
@@ -80,16 +84,46 @@ export async function POST(request: Request) {
       );
     }
 
+    const { record, incrementedCapacity } = updateServerMatchTracking({
+      studentProfileId: parsed.data.studentProfileId,
+      alumniId: alumni.id,
+      savedMatchId: parsed.data.savedMatchId,
+      status: parsed.data.status,
+      channel: parsed.data.channel ?? null,
+    });
+
+    if (parsed.data.channel && parsed.data.status === "opened_in_channel") {
+      recordOutreachEvent({
+        studentProfileId: parsed.data.studentProfileId,
+        alumniProfileId: alumni.id,
+        savedMatchId: record.savedMatchId,
+        channel: parsed.data.channel,
+        outcome: "opened",
+      });
+    } else if (parsed.data.channel && parsed.data.status === "contacted") {
+      recordOutreachEvent({
+        studentProfileId: parsed.data.studentProfileId,
+        alumniProfileId: alumni.id,
+        savedMatchId: record.savedMatchId,
+        channel: parsed.data.channel,
+        outcome: "confirmed_sent",
+      });
+    }
+
     return NextResponse.json(
       {
         interaction: {
+          savedMatchId: record.savedMatchId,
           alumniId: alumni.id,
           alumniName: alumni.fullName,
           alumniCompany: alumni.company,
           alumniRole: alumni.jobTitle,
           score: parsed.data.score,
-          status: parsed.data.status,
-          updatedAt: new Date().toISOString(),
+          status: record.status,
+          lastChannel: record.lastChannel,
+          contactedAt: record.contactedAt,
+          incrementedCapacity,
+          updatedAt: record.updatedAt,
         },
         persisted: true,
       },
