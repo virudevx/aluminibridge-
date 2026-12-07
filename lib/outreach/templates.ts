@@ -95,6 +95,20 @@ function safePortfolioLine(url?: string): string {
   return "";
 }
 
+function formatStudentContextPhrase(
+  introduction: string | undefined,
+  dept: string
+): string {
+  const raw = introduction?.trim().replace(/[.!\s]+$/, "") ?? "";
+  if (!raw) return `hands-on ${dept} coursework and projects`;
+
+  // Lowercase standard prose openings (e.g. "Final-year ...") when embedded mid-sentence
+  if (/^[A-Z][a-z]/.test(raw)) {
+    return `${raw[0].toLowerCase()}${raw.slice(1)}`;
+  }
+  return raw;
+}
+
 export function renderDeterministicOutreach(input: OutreachTemplateInput): string {
   const { student, alumni, channel, tone, objective } = input;
 
@@ -122,9 +136,7 @@ export function renderDeterministicOutreach(input: OutreachTemplateInput): strin
 
   const specificQuestion = buildSpecificQuestion(objective, alumni, targetRole);
   const shortObjective = buildObjectiveShortPhrase(objective);
-  const studentContext =
-    student.introduction?.trim() ||
-    `hands-on ${dept} coursework and projects`;
+  const studentContext = formatStudentContextPhrase(student.introduction, dept);
   const portfolioLine = safePortfolioLine(student.portfolioUrl);
 
   let raw = "";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -122,16 +122,18 @@ const EMPTY_FORM: StudentPreferences = {
 
 export function OnboardingWizard() {
   const isHydrated = useIsHydrated();
+  const searchParams = useSearchParams();
+  const demoParam = searchParams.get("demo") === "1";
+
   if (!isHydrated) {
     return <LoadingState label="Loading onboarding form..." cards={2} />;
   }
-  return <OnboardingWizardInner />;
+  return <OnboardingWizardInner key={demoParam ? "demo" : "custom"} demoParam={demoParam} />;
 }
 
-function OnboardingWizardInner() {
+function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const demoParam = searchParams.get("demo") === "1";
+  const [isPending, startTransition] = useTransition();
 
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<StudentPreferences>(() => {
@@ -148,7 +150,6 @@ function OnboardingWizardInner() {
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(() =>
     demoParam
       ? "Demo student profile (Aarav Kulkarni) loaded. Review any step or jump straight to matches."
@@ -302,7 +303,6 @@ function OnboardingWizardInner() {
       return;
     }
 
-    setIsSubmitting(true);
     try {
       const saved = saveStudentPreferences({
         ...parsed.data,
@@ -314,16 +314,16 @@ function OnboardingWizardInner() {
         setSubmitError(
           "Your browser storage appears unavailable. Please enable storage or try again."
         );
-        setIsSubmitting(false);
         return;
       }
 
-      router.push("/matches");
+      startTransition(() => {
+        router.push("/matches");
+      });
     } catch {
       setSubmitError(
         "We could not save your preferences right now. Please try again."
       );
-      setIsSubmitting(false);
     }
   };
 
@@ -377,7 +377,7 @@ function OnboardingWizardInner() {
             />
           </div>
 
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-6" aria-label="Onboarding steps">
+          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="Onboarding steps">
             {STEPS.map((item, idx) => {
               const isActive = idx === step;
               const isCompleted = idx < step;
@@ -783,7 +783,7 @@ function OnboardingWizardInner() {
           <Button
             variant="outline"
             onClick={handleBack}
-            disabled={step === 0 || isSubmitting}
+            disabled={step === 0 || isPending}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back
@@ -799,7 +799,7 @@ function OnboardingWizardInner() {
               <Button
                 variant="primary"
                 onClick={handleSubmit}
-                isLoading={isSubmitting}
+                isLoading={isPending}
               >
                 Find My Alumni Matches
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

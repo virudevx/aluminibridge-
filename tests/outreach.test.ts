@@ -23,6 +23,7 @@ describe("Outreach Generator (Section 21.2)", () => {
 
     expect(text).toContain("Aarav Kulkarni");
     expect(text).toContain("Riya");
+    expect(text).not.toContain("..");
   });
 
   it("2. includes the actual company and role", () => {

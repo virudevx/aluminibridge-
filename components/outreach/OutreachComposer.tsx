@@ -14,10 +14,13 @@ import {
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
 import {
   getSavedMatchByAlumniId,
-  loadStudentPreferences,
   upsertSavedMatch,
 } from "@/lib/data/browser-store";
-import { useIsHydrated, useSavedMatches } from "@/lib/data/use-browser-store";
+import {
+  useIsHydrated,
+  useSavedMatches,
+  useStoredStudentPreferences,
+} from "@/lib/data/use-browser-store";
 import type {
   MatchResponse,
   OutreachChannel,
@@ -92,9 +95,9 @@ export function OutreachComposer({ alumni }: { alumni: PublicAlumniProfile }) {
 
 function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
   const savedMatches = useSavedMatches();
-  const [preferences] = useState<StudentPreferences>(
-    () => loadStudentPreferences() ?? DEMO_STUDENT_PREFERENCES
-  );
+  const storedPreferences = useStoredStudentPreferences();
+  const preferences: StudentPreferences =
+    storedPreferences ?? DEMO_STUDENT_PREFERENCES;
   const existingSaved = getSavedMatchByAlumniId(alumni.id);
 
   const [channel, setChannel] = useState<OutreachChannel>(

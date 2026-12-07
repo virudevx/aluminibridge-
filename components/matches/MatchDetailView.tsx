@@ -13,11 +13,14 @@ import {
 } from "lucide-react";
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
 import {
-  loadStudentPreferences,
   removeSavedMatch,
   upsertSavedMatch,
 } from "@/lib/data/browser-store";
-import { useIsHydrated, useSavedMatches } from "@/lib/data/use-browser-store";
+import {
+  useIsHydrated,
+  useSavedMatches,
+  useStoredStudentPreferences,
+} from "@/lib/data/use-browser-store";
 import {
   OBJECTIVE_LABELS,
   type MatchResponse,
@@ -46,9 +49,9 @@ export function MatchDetailView({ alumni }: { alumni: PublicAlumniProfile }) {
 
 function MatchDetailViewInner({ alumni }: { alumni: PublicAlumniProfile }) {
   const savedMatches = useSavedMatches();
-  const [preferences] = useState<StudentPreferences>(
-    () => loadStudentPreferences() ?? DEMO_STUDENT_PREFERENCES
-  );
+  const storedPreferences = useStoredStudentPreferences();
+  const preferences: StudentPreferences =
+    storedPreferences ?? DEMO_STUDENT_PREFERENCES;
   const [match, setMatch] = useState<RankedMatch | null>(null);
   const [weights, setWeights] = useState<MatchResponse["meta"]["weights"] | null>(
     null

@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import {
   loadDemoStudentPreferences,
-  loadStudentPreferences,
   removeSavedMatch,
   saveMatchFeedback,
   saveStudentPreferences,
@@ -21,6 +20,7 @@ import {
   useIsHydrated,
   useMatchFeedback,
   useSavedMatches,
+  useStoredStudentPreferences,
 } from "@/lib/data/use-browser-store";
 import { WEIGHT_PRESETS } from "@/lib/matching/presets";
 import {
@@ -52,16 +52,12 @@ export function MatchesExplorer() {
 function MatchesExplorerInner() {
   const savedMatches = useSavedMatches();
   const feedbackList = useMatchFeedback();
+  const preferences = useStoredStudentPreferences();
 
-  const [preferences, setPreferences] = useState<StudentPreferences | null>(() =>
-    loadStudentPreferences()
-  );
   const [presetOverride, setPresetOverride] = useState<WeightPresetId | "">("");
   const [query, setQuery] = useState("");
   const [response, setResponse] = useState<MatchResponse | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(() =>
-    Boolean(loadStudentPreferences())
-  );
+  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(preferences));
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -196,8 +192,7 @@ function MatchesExplorerInner() {
   }, [response, query]);
 
   const handleLoadDemoAndMatch = () => {
-    const demo = loadDemoStudentPreferences();
-    setPreferences(demo);
+    loadDemoStudentPreferences();
     setPresetOverride("");
     setIsLoading(true);
     setToastMessage("Demo student profile loaded. Ranking alumni matches...");
@@ -265,7 +260,6 @@ function MatchesExplorerInner() {
       [field]: [...current, value],
     };
     saveStudentPreferences(nextPrefs);
-    setPreferences(nextPrefs);
     setIsLoading(true);
     setToastMessage(`Added "${value}" and rerunning matching.`);
   };

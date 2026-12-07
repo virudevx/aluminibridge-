@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { POST as postMatches } from "@/app/api/matches/route";
 import { POST as postOutreach } from "@/app/api/outreach/route";
 import { POST as postInteractions } from "@/app/api/interactions/route";
+import { POST as postAlumniJoin } from "@/app/api/alumni/join/route";
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
 
 function jsonRequest(url: string, body: unknown): Request {
@@ -110,5 +111,53 @@ describe("API Route Contracts (Section 21.3)", () => {
     expect(body.error.code).toBe("INVALID_JSON");
     expect(JSON.stringify(body)).not.toContain("SyntaxError");
     expect(JSON.stringify(body)).not.toContain("at ");
+  });
+
+  it("validates alumni opt-in consent and never exposes private email or contact method", async () => {
+    const missingConsent = await postAlumniJoin(
+      jsonRequest("http://localhost/api/alumni/join", {
+        fullName: "Rohan Test",
+        email: "private.secret@example.invalid",
+        campusName: "Demo Campus",
+        graduationYear: 2022,
+        department: "Computer Engineering",
+        company: "Atlassian",
+        jobTitle: "Frontend Engineer",
+        city: "Pune",
+        skills: ["React"],
+        helpTopics: ["interview_preparation"],
+        monthlyCapacity: 3,
+        preferredContactMethod: "Private Phone Relay",
+        isAvailable: true,
+        visibilityConsent: false,
+      })
+    );
+    expect(missingConsent.status).toBe(400);
+
+    const validJoin = await postAlumniJoin(
+      jsonRequest("http://localhost/api/alumni/join", {
+        fullName: "Rohan Test",
+        email: "private.secret@example.invalid",
+        campusName: "Demo Campus",
+        graduationYear: 2022,
+        department: "Computer Engineering",
+        company: "Atlassian",
+        jobTitle: "Frontend Engineer",
+        city: "Pune",
+        skills: ["React", "TypeScript"],
+        helpTopics: ["interview_preparation"],
+        monthlyCapacity: 3,
+        preferredContactMethod: "Private Phone Relay",
+        isAvailable: true,
+        visibilityConsent: true,
+      })
+    );
+    expect(validJoin.status).toBe(201);
+    const data = await validJoin.json();
+    expect(data.submission.verificationStatus).toBe("pending_verification");
+    const serialized = JSON.stringify(data);
+    expect(serialized).not.toContain("private.secret@example.invalid");
+    expect(serialized).not.toContain("Private Phone Relay");
+    expect(serialized).not.toContain("preferredContactMethod");
   });
 });
