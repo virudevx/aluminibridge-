@@ -60,5 +60,94 @@ select:focus-visible,
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-  border: 0;
+  border-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark theme overrides preserving >= 4.5:1 WCAG AA contrast */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b1120;
+  --color-surface: #111827;
+  --color-border: #334155;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .bg-\[\#F8FAFC\] {
+  background-color: #0b1120 !important;
+  color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95 {
+  background-color: #111827 !important;
+}
+
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-50\/70,
+html[data-theme="dark"] .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-100 {
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .text-\[\#0F172A\],
+html[data-theme="dark"] .text-\[\#111827\] {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .text-\[\#475569\] {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .text-\[\#0F766E\] {
+  color: #5eead4 !important;
+}
+
+html[data-theme="dark"] .bg-teal-50,
+html[data-theme="dark"] .bg-teal-50\/90 {
+  background-color: #134e4a !important;
+  border-color: #115e59 !important;
+}
+
+html[data-theme="dark"] .text-\[\#1D4ED8\] {
+  color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .bg-blue-50 {
+  background-color: #1e3a8a !important;
+}
+
+html[data-theme="dark"] .text-\[\#15803D\] {
+  color: #86efac !important;
+}
+
+html[data-theme="dark"] .text-\[\#78350F\] {
+  color: #fde68a !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
 }

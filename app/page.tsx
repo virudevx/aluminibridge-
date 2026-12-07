@@ -76,6 +76,36 @@ export default function HomePage() {
             No sign-up required for Demo Mode. Works 100% deterministically without
             relying on an external AI API.
           </p>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs shadow-xs">
+            <p className="font-semibold text-[#0F172A]">Judge 30-Second Quick-Start:</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Link
+                href="/onboarding?demo=1"
+                className="inline-flex items-center rounded-md bg-blue-50 px-2.5 py-1 font-medium text-[#1D4ED8] hover:underline"
+              >
+                1. Instant Demo Match
+              </Link>
+              <Link
+                href="/saved"
+                className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 font-medium text-[#0F172A] hover:underline"
+              >
+                2. Outreach Tracker
+              </Link>
+              <Link
+                href="/alumni/join"
+                className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 font-medium text-[#0F172A] hover:underline"
+              >
+                3. Alumni Consent Form
+              </Link>
+              <Link
+                href="/about"
+                className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 font-medium text-[#0F172A] hover:underline"
+              >
+                4. Method &amp; Privacy
+              </Link>
+            </div>
+          </div>
         </div>
 
         <div className="lg:col-span-5">

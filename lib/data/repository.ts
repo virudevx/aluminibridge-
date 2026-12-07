@@ -22,6 +22,10 @@ export interface ServerMatchTrackingRecord {
   updatedAt: string;
 }
 
+/**
+ * Server-side data access abstraction decoupling Next.js Route Handlers
+ * from Demo Mode in-memory seeds vs Supabase persistence.
+ */
 export interface AlumniRepository {
   sourceName: "local-demo" | "supabase";
   listPublicAlumni(): Promise<PublicAlumniProfile[]>;
@@ -91,6 +95,10 @@ export class LocalAlumniRepository implements AlumniRepository {
   }
 }
 
+/**
+ * Records a pending alumni opt-in submission in server memory (Demo Mode)
+ * without returning private contact fields to public clients.
+ */
 export function recordPendingAlumniJoin(
   submission: AlumniJoinSubmission
 ): AlumniJoinSubmission {
@@ -98,6 +106,9 @@ export function recordPendingAlumniJoin(
   return submission;
 }
 
+/**
+ * Records an outreach handoff attempt or state transition event on the server.
+ */
 export function recordOutreachEvent(input: {
   studentProfileId: string;
   alumniProfileId: string;
@@ -122,6 +133,10 @@ export function listOutreachEvents(): OutreachEvent[] {
   return outreachEvents;
 }
 
+/**
+ * Updates server-side tracking state for a student-alumnus pair and increments
+ * the alumnus's used capacity atomically once per first confirmed `contacted` status.
+ */
 export function updateServerMatchTracking(input: {
   studentProfileId: string;
   alumniId: string;
@@ -173,6 +188,9 @@ export function resetServerOutreachStateForTests(): void {
   matchTrackingStore.clear();
 }
 
+/**
+ * Resolves the active `AlumniRepository` implementation for the current runtime.
+ */
 export function getAlumniRepository(): AlumniRepository {
   void isSupabaseConfigured();
   return new LocalAlumniRepository();

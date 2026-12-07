@@ -23,6 +23,10 @@ import type {
   ScoreBreakdown,
 } from "@/lib/matching/types";
 
+/**
+ * Strips private contact columns (`email`, `preferredContactMethod`,
+ * `whatsappNumber`, `linkedinUrl`) before any profile crosses a public boundary.
+ */
 function toSafePublicAlumni(alumnus: AlumniProfile): PublicAlumniProfile {
   const {
     email: _email,
@@ -38,6 +42,10 @@ function toSafePublicAlumni(alumnus: AlumniProfile): PublicAlumniProfile {
   return publicFields;
 }
 
+/**
+ * Hard-eligibility gate: returns true only when an alumnus has opted in,
+ * is marked available, verified, visible, and below monthly request capacity.
+ */
 export function isEligibleAlumnus(alumnus: AlumniProfile): boolean {
   return (
     alumnus.isOptedIn === true &&
@@ -48,6 +56,9 @@ export function isEligibleAlumnus(alumnus: AlumniProfile): boolean {
   );
 }
 
+/**
+ * Evaluates role title and functional role-family alignment (`[0, 1]`).
+ */
 export function scoreRole(
   studentTargetRoles: string[],
   alumniJobTitle: string,
@@ -98,6 +109,10 @@ export function scoreRole(
   return { score: bestScore, level: bestLevel };
 }
 
+/**
+ * Computes canonical normalized skill overlap using Jaccard similarity
+ * boosted by verified shared-skill thresholds (`>=2` / `>=3` matching skills).
+ */
 export function scoreSkills(
   studentSkills: string[],
   alumniSkills: string[]
@@ -139,6 +154,10 @@ export function scoreSkills(
   };
 }
 
+/**
+ * Scores target-company alignment with fallback credit when strong role
+ * or skill overlap exists for alumni outside explicit company filters.
+ */
 export function scoreCompany(
   studentTargetCompanies: string[],
   alumniCompany: string,
@@ -341,6 +360,10 @@ export function evaluateCandidate(
   };
 }
 
+/**
+ * Suggests concrete city, role, and skill expansions when all eligible alumni
+ * fall at or below the low-confidence threshold (`<= 35`).
+ */
 export function buildNoMatchRecovery(
   student: MatchingStudentInput,
   eligibleAlumni: AlumniProfile[],
@@ -426,6 +449,10 @@ export function buildNoMatchRecovery(
   };
 }
 
+/**
+ * Ranks eligible, opted-in alumni against a student's context and objective preset,
+ * returning top matches with deterministic score breakdowns, reasons, and graph paths.
+ */
 export function rankMatches(
   student: MatchingStudentInput,
   alumniPool: AlumniProfile[],

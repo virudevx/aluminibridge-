@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { GraduationCap, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 const NAV_ITEMS = [
   { href: "/onboarding", label: "Onboarding" },
@@ -113,24 +114,28 @@ export function SiteHeader() {
           </Badge>
         </div>
 
-        <Suspense fallback={<NavLinksDesktopFallback />}>
-          <NavLinksDesktop />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Suspense fallback={<NavLinksDesktopFallback />}>
+            <NavLinksDesktop />
+          </Suspense>
 
-        <button
-          type="button"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 text-[#111827] hover:bg-slate-100 md:hidden cursor-pointer"
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-menu"
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          onClick={() => setMobileOpen((open) => !open)}
-        >
-          {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          )}
-        </button>
+          <ThemeToggle />
+
+          <button
+            type="button"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 text-[#111827] hover:bg-slate-100 md:hidden cursor-pointer"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            onClick={() => setMobileOpen((open) => !open)}
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       {mobileOpen ? (

@@ -106,6 +106,11 @@ function formatStudentContextPhrase(
   return raw;
 }
 
+/**
+ * Generates a deterministic, editable, guidance-first outreach draft tailored
+ * to the selected channel (`email`, `network_note`, `whatsapp`), tone, and objective
+ * using shared campus, role, and canonical skill context without fabricated claims.
+ */
 export function renderDeterministicOutreach(input: OutreachTemplateInput): string {
   const { student, alumni, channel, tone, objective } = input;
 
