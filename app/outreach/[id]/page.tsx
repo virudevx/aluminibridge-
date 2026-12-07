@@ -1,38 +1,40 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getAlumniRepository } from "@/lib/data/repository";
+import { DemoNotice } from "@/components/layout/DemoNotice";
 import { PageShell } from "@/components/layout/PageShell";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { LoadingState } from "@/components/ui/LoadingState";
-import { buttonLinkClass } from "@/components/ui/Button";
+import { OutreachComposer } from "@/components/outreach/OutreachComposer";
 
-async function OutreachBody({
+export const metadata: Metadata = {
+  title: "Outreach Composer",
+  description:
+    "Generate, edit, and copy respectful guidance-first outreach drafts grounded in shared campus context.",
+};
+
+async function OutreachLoader({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Outreach Composer — {id}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm text-[#475569]">
-        <p>Personalised deterministic outreach drafts will render here in Phase 6.</p>
-        <Link href="/matches" className={buttonLinkClass("outline", "sm")}>
-          Back to Matches
-        </Link>
-      </CardContent>
-    </Card>
-  );
+  const repo = getAlumniRepository();
+  const alumni = await repo.getPublicAlumniById(id);
+
+  if (!alumni) {
+    notFound();
+  }
+
+  return <OutreachComposer alumni={alumni} />;
 }
 
-export default function OutreachPlaceholderPage(
-  props: PageProps<"/outreach/[id]">
-) {
+export default function OutreachPage(props: PageProps<"/outreach/[id]">) {
   return (
-    <PageShell>
-      <Suspense fallback={<LoadingState label="Loading outreach composer..." cards={1} />}>
-        <OutreachBody params={props.params} />
+    <PageShell className="space-y-6">
+      <DemoNotice />
+      <Suspense fallback={<LoadingState label="Loading outreach composer..." cards={2} />}>
+        <OutreachLoader params={props.params} />
       </Suspense>
     </PageShell>
   );
