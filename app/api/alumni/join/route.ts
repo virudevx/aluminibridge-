@@ -64,7 +64,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Explicitly omit private fields (`email`, `preferredContactMethod`) from public payload
+    // Explicitly omit private fields (`email`, `preferredContactMethod`, `whatsappNumber`, `linkedinUrl`)
     const publicSubmission: AlumniJoinSubmission = {
       id: `pending-alumni-${crypto.randomUUID().slice(0, 8)}`,
       fullName: parsed.data.fullName,
@@ -80,6 +80,10 @@ export async function POST(request: Request) {
       monthlyCapacity: parsed.data.monthlyCapacity,
       isAvailable: parsed.data.isAvailable,
       visibilityConsent: parsed.data.visibilityConsent,
+      whatsappConsent: parsed.data.whatsappConsent,
+      emailConsent: parsed.data.emailConsent,
+      linkedinConsent: parsed.data.linkedinConsent,
+      preferredChannel: parsed.data.preferredChannel,
       verificationStatus: "pending_verification",
       bio: parsed.data.bio,
       portfolioUrl: parsed.data.portfolioUrl,

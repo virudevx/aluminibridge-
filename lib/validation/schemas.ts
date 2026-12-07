@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  isValidLinkedInProfileUrl,
+  normalisePhone,
+} from "@/lib/outreach/handoff";
 import { collapseSpaces } from "@/lib/utils";
 
 export const VALIDATION_LIMITS = {
@@ -380,6 +384,25 @@ export const alumniJoinSchema = z.object({
     .optional()
     .default(""),
   portfolioUrl: httpUrlSchema.optional().default(""),
+}).superRefine((data, ctx) => {
+  if (data.whatsappConsent && data.whatsappNumber.trim()) {
+    if (!normalisePhone(data.whatsappNumber)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["whatsappNumber"],
+        message: "Enter a valid phone number (8–15 digits, e.g., +91 98765 43210).",
+      });
+    }
+  }
+  if (data.linkedinConsent && data.linkedinUrl.trim()) {
+    if (!isValidLinkedInProfileUrl(data.linkedinUrl)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["linkedinUrl"],
+        message: "Enter a valid profile URL starting with https://www.linkedin.com/in/.",
+      });
+    }
+  }
 });
 
 export function formatZodErrors(error: z.ZodError): {

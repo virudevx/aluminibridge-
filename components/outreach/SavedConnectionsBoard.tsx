@@ -4,7 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Bookmark,
+  Check,
   ExternalLink,
+  Mail,
+  MessageCircle,
   MessageSquareText,
   Trash2,
 } from "lucide-react";
@@ -15,6 +18,7 @@ import {
 import { useIsHydrated, useSavedMatches } from "@/lib/data/use-browser-store";
 import {
   SAVED_STATUS_LABELS,
+  type HandoffChannel,
   type SavedMatch,
   type SavedMatchStatus,
 } from "@/lib/types/domain";
@@ -55,10 +59,33 @@ export function SavedConnectionsBoard() {
   return <SavedConnectionsBoardInner />;
 }
 
+const ONE_HOUR_MS = 60 * 60 * 1000;
+
+function ChannelIcon({ channel }: { channel?: HandoffChannel | null }) {
+  if (channel === "whatsapp") {
+    return <MessageCircle className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />;
+  }
+  if (channel === "gmail" || channel === "mailto") {
+    return <Mail className="h-3.5 w-3.5 text-[#1D4ED8]" aria-hidden="true" />;
+  }
+  if (channel === "linkedin") {
+    return <ExternalLink className="h-3.5 w-3.5 text-[#0F172A]" aria-hidden="true" />;
+  }
+  return null;
+}
+
 function SavedConnectionsBoardInner() {
   const savedMatches = useSavedMatches();
+  const [nowMs] = useState(() => Date.now());
   const [statusFilter, setStatusFilter] = useState<SavedMatchStatus | "all">("all");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const needsConfirmSent = (item: SavedMatch): boolean => {
+    if (item.status !== "opened_in_channel") return false;
+    const updatedMs = new Date(item.updatedAt).getTime();
+    if (Number.isNaN(updatedMs)) return false;
+    return nowMs - updatedMs > ONE_HOUR_MS;
+  };
 
   const counts = useMemo(() => {
     const contacted = savedMatches.filter((m) => m.status === "contacted").length;
@@ -91,6 +118,7 @@ function SavedConnectionsBoardInner() {
           alumniId: item.alumniId,
           score: item.score,
           status: nextStatus,
+          ...(item.lastChannel ? { channel: item.lastChannel } : {}),
         }),
       });
     } catch {
@@ -241,35 +269,55 @@ function SavedConnectionsBoardInner() {
                         <Badge tone="teal">{item.score} / 100</Badge>
                       </td>
                       <td className="px-4 py-3.5">
-                        <label
-                          htmlFor={`status-${item.alumniId}`}
-                          className="sr-only"
-                        >
-                          Status for {item.alumniName}
-                        </label>
-                        <SelectInput
-                          id={`status-${item.alumniId}`}
-                          value={item.status}
-                          onChange={(e) =>
-                            handleStatusChange(
-                              item,
-                              e.target.value as SavedMatchStatus
-                            )
-                          }
-                          className="min-h-[38px] w-44 py-1 text-xs"
-                        >
-                          {ALL_STATUSES.map((status) => (
-                            <option key={status} value={status}>
-                              {SAVED_STATUS_LABELS[status]}
-                            </option>
-                          ))}
-                        </SelectInput>
+                        <div className="flex items-center gap-2">
+                          <label
+                            htmlFor={`status-${item.alumniId}`}
+                            className="sr-only"
+                          >
+                            Status for {item.alumniName}
+                          </label>
+                          <SelectInput
+                            id={`status-${item.alumniId}`}
+                            value={item.status}
+                            onChange={(e) =>
+                              handleStatusChange(
+                                item,
+                                e.target.value as SavedMatchStatus
+                              )
+                            }
+                            className="min-h-[38px] w-44 py-1 text-xs"
+                          >
+                            {ALL_STATUSES.map((status) => (
+                              <option key={status} value={status}>
+                                {SAVED_STATUS_LABELS[status]}
+                              </option>
+                            ))}
+                          </SelectInput>
+                          {item.status === "opened_in_channel" && item.lastChannel ? (
+                            <span
+                              title={`Opened via ${item.lastChannel}`}
+                              className="inline-flex items-center"
+                            >
+                              <ChannelIcon channel={item.lastChannel} />
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-4 py-3.5 text-xs text-[#475569]">
                         {formatRelativeDate(item.updatedAt)}
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-2">
+                          {needsConfirmSent(item) ? (
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={() => handleStatusChange(item, "contacted")}
+                            >
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              Confirm you sent it
+                            </Button>
+                          ) : null}
                           <Link
                             href={`/outreach/${item.alumniId}`}
                             className={buttonLinkClass("outline", "sm")}
@@ -319,6 +367,9 @@ function SavedConnectionsBoardInner() {
 
                   <div className="flex items-center justify-between gap-2 text-xs text-[#475569]">
                     <Badge tone={STATUS_TONE[item.status]}>
+                      {item.status === "opened_in_channel" && item.lastChannel ? (
+                        <ChannelIcon channel={item.lastChannel} />
+                      ) : null}
                       {SAVED_STATUS_LABELS[item.status]}
                     </Badge>
                     <span>Updated {formatRelativeDate(item.updatedAt)}</span>
@@ -347,6 +398,16 @@ function SavedConnectionsBoardInner() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {needsConfirmSent(item) ? (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => handleStatusChange(item, "contacted")}
+                      >
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        Confirm you sent it
+                      </Button>
+                    ) : null}
                     <Link
                       href={`/outreach/${item.alumniId}`}
                       className={buttonLinkClass("primary", "sm")}

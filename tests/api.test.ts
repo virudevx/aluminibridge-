@@ -161,6 +161,12 @@ describe("API Route Contracts (Section 21.3)", () => {
         helpTopics: ["interview_preparation"],
         monthlyCapacity: 3,
         preferredContactMethod: "Private Phone Relay",
+        whatsappConsent: true,
+        whatsappNumber: "+91 98765 43210",
+        emailConsent: true,
+        linkedinConsent: true,
+        linkedinUrl: "https://www.linkedin.com/in/rohan-test/",
+        preferredChannel: "whatsapp",
         isAvailable: true,
         visibilityConsent: true,
       })
@@ -168,10 +174,13 @@ describe("API Route Contracts (Section 21.3)", () => {
     expect(validJoin.status).toBe(201);
     const data = await validJoin.json();
     expect(data.submission.verificationStatus).toBe("pending_verification");
+    expect(data.submission.whatsappConsent).toBe(true);
     const serialized = JSON.stringify(data);
     expect(serialized).not.toContain("private.secret@example.invalid");
     expect(serialized).not.toContain("Private Phone Relay");
     expect(serialized).not.toContain("preferredContactMethod");
+    expect(serialized).not.toContain("98765");
+    expect(serialized).not.toContain("linkedin.com/in/rohan-test");
   });
 });
 
