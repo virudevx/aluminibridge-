@@ -8,15 +8,21 @@
 !.yarn/releases
 !.yarn/versions
 
-# Testing
+# Testing & Reports
 /coverage
+/playwright-report
+/.lighthouseci
 
 # Next.js
 /.next/
 /out/
 
-# Production
+# Python / Other Tooling Safeguards
+/dist
 /build
+/venv
+__pycache__/
+*.pyc
 
 # Misc
 .DS_Store

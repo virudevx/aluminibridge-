@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,10 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
-import {
-  removeSavedMatch,
-  upsertSavedMatch,
-} from "@/lib/data/browser-store";
+import { removeSavedMatch, upsertSavedMatch } from "@/lib/data/browser-store";
 import {
   useIsHydrated,
   useSavedMatches,
@@ -36,8 +34,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { SkillChip } from "@/components/ui/SkillChip";
 import { Toast } from "@/components/ui/Toast";
-import { SharedContextGraph } from "@/components/graph/SharedContextGraph";
 import { ScoreBreakdownPanel } from "@/components/matches/ScoreBreakdownPanel";
+
+const SharedContextGraph = dynamic(
+  () =>
+    import("@/components/graph/SharedContextGraph").then((mod) => mod.SharedContextGraph),
+  {
+    ssr: false,
+    loading: () => <LoadingState label="Loading shared-context graph..." cards={1} />,
+  }
+);
 
 export function MatchDetailView({ alumni }: { alumni: PublicAlumniProfile }) {
   const isHydrated = useIsHydrated();
@@ -50,12 +56,9 @@ export function MatchDetailView({ alumni }: { alumni: PublicAlumniProfile }) {
 function MatchDetailViewInner({ alumni }: { alumni: PublicAlumniProfile }) {
   const savedMatches = useSavedMatches();
   const storedPreferences = useStoredStudentPreferences();
-  const preferences: StudentPreferences =
-    storedPreferences ?? DEMO_STUDENT_PREFERENCES;
+  const preferences: StudentPreferences = storedPreferences ?? DEMO_STUDENT_PREFERENCES;
   const [match, setMatch] = useState<RankedMatch | null>(null);
-  const [weights, setWeights] = useState<MatchResponse["meta"]["weights"] | null>(
-    null
-  );
+  const [weights, setWeights] = useState<MatchResponse["meta"]["weights"] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -239,16 +242,17 @@ function MatchDetailViewInner({ alumni }: { alumni: PublicAlumniProfile }) {
               <p className="text-3xl font-bold leading-none text-[#0F766E]">
                 {match.score}
               </p>
-              <p className="mt-1 text-xs font-medium text-[#0F766E]">
-                Match Score / 100
-              </p>
+              <p className="mt-1 text-xs font-medium text-[#0F766E]">Match Score / 100</p>
             </div>
           ) : null}
         </CardContent>
       </Card>
 
       {isLoading ? (
-        <LoadingState label="Generating explanation and shared-context graph..." cards={2} />
+        <LoadingState
+          label="Generating explanation and shared-context graph..."
+          cards={2}
+        />
       ) : null}
 
       {errorMessage ? (
@@ -265,10 +269,7 @@ function MatchDetailViewInner({ alumni }: { alumni: PublicAlumniProfile }) {
                 <CardTitle>Score Breakdown</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <ScoreBreakdownPanel
-                  breakdown={match.breakdown}
-                  weights={weights}
-                />
+                <ScoreBreakdownPanel breakdown={match.breakdown} weights={weights} />
                 <div className="border-t border-slate-100 pt-3">
                   <p className="mb-2 text-xs font-semibold text-[#0F172A]">
                     Why this match was selected:
@@ -303,11 +304,7 @@ function MatchDetailViewInner({ alumni }: { alumni: PublicAlumniProfile }) {
                         (s) => s.toLowerCase() === skill.toLowerCase()
                       );
                       return (
-                        <SkillChip
-                          key={skill}
-                          label={skill}
-                          highlighted={isShared}
-                        />
+                        <SkillChip key={skill} label={skill} highlighted={isShared} />
                       );
                     })}
                   </div>
@@ -334,8 +331,8 @@ function MatchDetailViewInner({ alumni }: { alumni: PublicAlumniProfile }) {
                     />
                     <p>
                       Mention your shared campus and one specific skill or role question.
-                      Avoid immediately requesting a referral—ask for brief perspective
-                      or readiness feedback first.
+                      Avoid immediately requesting a referral—ask for brief perspective or
+                      readiness feedback first.
                     </p>
                   </div>
                 </Alert>
@@ -362,8 +359,9 @@ function MatchDetailViewInner({ alumni }: { alumni: PublicAlumniProfile }) {
       {!isLoading && !errorMessage && !match ? (
         <Alert variant="warning" title="Unavailable for matching">
           <p>
-            This alumnus is currently unavailable or at monthly request capacity, so a live
-            match ranking was not generated. Please explore other recommended matches.
+            This alumnus is currently unavailable or at monthly request capacity, so a
+            live match ranking was not generated. Please explore other recommended
+            matches.
           </p>
         </Alert>
       ) : null}

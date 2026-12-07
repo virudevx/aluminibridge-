@@ -9,7 +9,8 @@ export const WEIGHT_PRESETS: Record<WeightPresetId, WeightPreset> = {
   default: {
     id: "default",
     label: "Balanced Default",
-    description: "Balanced weighting across company, role, skills, location, and affinity.",
+    description:
+      "Balanced weighting across company, role, skills, location, and affinity.",
     weights: {
       company: 30,
       role: 25,
@@ -33,7 +34,8 @@ export const WEIGHT_PRESETS: Record<WeightPresetId, WeightPreset> = {
   career_exploration: {
     id: "career_exploration",
     label: "Career Exploration",
-    description: "Emphasises role, shared skills, and mentor help topics over specific companies.",
+    description:
+      "Emphasises role, shared skills, and mentor help topics over specific companies.",
     weights: {
       company: 15,
       role: 30,
@@ -57,7 +59,8 @@ export const WEIGHT_PRESETS: Record<WeightPresetId, WeightPreset> = {
   interview_preparation: {
     id: "interview_preparation",
     label: "Interview Preparation",
-    description: "Prioritises target company, role, and alumni available for interview prep.",
+    description:
+      "Prioritises target company, role, and alumni available for interview prep.",
     weights: {
       company: 30,
       role: 25,

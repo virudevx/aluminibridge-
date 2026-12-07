@@ -32,9 +32,7 @@ export function calculateProfileCompleteness(
       label: "Department & graduation year",
       weight: 15,
       ok: Boolean(
-        prefs.department &&
-          prefs.department.trim().length >= 2 &&
-          prefs.graduationYear
+        prefs.department && prefs.department.trim().length >= 2 && prefs.graduationYear
       ),
     },
     {
@@ -47,7 +45,7 @@ export function calculateProfileCompleteness(
       weight: 25,
       ok: Boolean(
         (prefs.targetCompanies && prefs.targetCompanies.length > 0) ||
-          (prefs.targetRoles && prefs.targetRoles.length > 0)
+        (prefs.targetRoles && prefs.targetRoles.length > 0)
       ),
     },
     {
@@ -65,7 +63,7 @@ export function calculateProfileCompleteness(
       weight: 5,
       ok: Boolean(
         (prefs.introduction && prefs.introduction.trim().length >= 10) ||
-          (prefs.portfolioUrl && prefs.portfolioUrl.trim().length > 0)
+        (prefs.portfolioUrl && prefs.portfolioUrl.trim().length > 0)
       ),
     },
   ];

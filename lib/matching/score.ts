@@ -1,7 +1,4 @@
-import {
-  CITY_BROAD_REGIONS,
-  RELATED_ROLE_FAMILIES,
-} from "@/lib/matching/aliases";
+import { CITY_BROAD_REGIONS, RELATED_ROLE_FAMILIES } from "@/lib/matching/aliases";
 import { buildMatchReasons, buildSharedGraphPaths } from "@/lib/matching/explain";
 import {
   inferRoleFamily,
@@ -12,10 +9,7 @@ import {
   normalizeSkillList,
   normalizeText,
 } from "@/lib/matching/normalize";
-import {
-  mapObjectiveToHelpTopics,
-  resolveWeightPreset,
-} from "@/lib/matching/presets";
+import { mapObjectiveToHelpTopics, resolveWeightPreset } from "@/lib/matching/presets";
 import type {
   AlumniProfile,
   ComponentEvaluation,
@@ -119,9 +113,7 @@ export function scoreSkills(
   }
 
   const alumniSet = new Set(alumniNorm.canonical);
-  const sharedCanonical = studentNorm.canonical.filter((skill) =>
-    alumniSet.has(skill)
-  );
+  const sharedCanonical = studentNorm.canonical.filter((skill) => alumniSet.has(skill));
 
   if (sharedCanonical.length === 0) {
     return { score: 0, sharedSkills: [] };
@@ -184,9 +176,7 @@ export function scoreLocation(
   score: number;
   matchType: ComponentEvaluation["matchedLocationType"];
 } {
-  const targets = (studentPreferredCities ?? [])
-    .map(normalizeCity)
-    .filter(Boolean);
+  const targets = (studentPreferredCities ?? []).map(normalizeCity).filter(Boolean);
   if (targets.length === 0) {
     return { score: 0, matchType: "none" };
   }
@@ -235,7 +225,9 @@ export function scoreAffinityAndHelpTopics(
 
   const studentDept = normalizeDepartment(student.department);
   const alumniDept = normalizeDepartment(alumnus.department);
-  const matchedDepartment = Boolean(studentDept && alumniDept && studentDept === alumniDept);
+  const matchedDepartment = Boolean(
+    studentDept && alumniDept && studentDept === alumniDept
+  );
   if (matchedDepartment) {
     raw += 0.3;
   }
@@ -263,7 +255,9 @@ export function scoreAffinityAndHelpTopics(
   const industryMatch = alumnus.industries.some((industry) =>
     introText.includes(normalizeText(industry))
   );
-  const sameCampus = Boolean(studentCampus && alumniCampus && studentCampus === alumniCampus);
+  const sameCampus = Boolean(
+    studentCampus && alumniCampus && studentCampus === alumniCampus
+  );
   const matchedCampusOrDomain = sameCampus || industryMatch;
   if (matchedCampusOrDomain) {
     raw += 0.1;
@@ -283,11 +277,7 @@ export function evaluateCandidate(
   alumnus: AlumniProfile,
   weights: ReturnType<typeof resolveWeightPreset>["weights"]
 ): RankedMatch {
-  const roleEval = scoreRole(
-    student.targetRoles,
-    alumnus.jobTitle,
-    alumnus.roleFamily
-  );
+  const roleEval = scoreRole(student.targetRoles, alumnus.jobTitle, alumnus.roleFamily);
   const skillEval = scoreSkills(student.skills, alumnus.skills);
   const companyEval = scoreCompany(
     student.targetCompanies,
@@ -337,12 +327,7 @@ export function evaluateCandidate(
 
   const publicAlumni = toSafePublicAlumni(alumnus);
   const reasons = buildMatchReasons(student, publicAlumni, evaluation);
-  const graphPaths = buildSharedGraphPaths(
-    student,
-    publicAlumni,
-    evaluation,
-    breakdown
-  );
+  const graphPaths = buildSharedGraphPaths(student, publicAlumni, evaluation, breakdown);
 
   return {
     alumniId: alumnus.id,
@@ -410,7 +395,9 @@ export function buildNoMatchRecovery(
   const suggestedSkills = [...skillCounts.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(([skill]) => skill)
-    .filter((skill) => !existingSkills.has(normalizeSkillList([skill]).canonical[0] ?? ""))
+    .filter(
+      (skill) => !existingSkills.has(normalizeSkillList([skill]).canonical[0] ?? "")
+    )
     .slice(0, 4);
 
   const suggestions: string[] = [];
@@ -420,9 +407,7 @@ export function buildNoMatchRecovery(
     );
   }
   if (suggestedRoles.length > 0) {
-    suggestions.push(
-      `Consider related roles such as ${suggestedRoles.join(", ")}.`
-    );
+    suggestions.push(`Consider related roles such as ${suggestedRoles.join(", ")}.`);
   }
   if (suggestedSkills.length > 0) {
     suggestions.push(
@@ -458,10 +443,8 @@ export function rankMatches(
   evaluated.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
 
-    const aRatio =
-      a.alumni.currentRequests / Math.max(1, a.alumni.monthlyCapacity);
-    const bRatio =
-      b.alumni.currentRequests / Math.max(1, b.alumni.monthlyCapacity);
+    const aRatio = a.alumni.currentRequests / Math.max(1, a.alumni.monthlyCapacity);
+    const bRatio = b.alumni.currentRequests / Math.max(1, b.alumni.monthlyCapacity);
     if (aRatio !== bRatio) return aRatio - bRatio;
 
     if (b.sharedSkills.length !== a.sharedSkills.length) {

@@ -47,10 +47,7 @@ function assertValidMessage(message: string): string {
   return normalized;
 }
 
-export function normalisePhone(
-  raw: string,
-  defaultCountryCode = "91"
-): string | null {
+export function normalisePhone(raw: string, defaultCountryCode = "91"): string | null {
   if (!raw || typeof raw !== "string") return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -87,9 +84,8 @@ export function normalisePhone(
 export function isValidLinkedInProfileUrl(url: string): boolean {
   if (!url || typeof url !== "string") return false;
   const trimmed = url.trim();
-  const match = /^https:\/\/(www\.)?linkedin\.com\/in\/([A-Za-z0-9\-_%]+)\/?(\?.*)?$/i.exec(
-    trimmed
-  );
+  const match =
+    /^https:\/\/(www\.)?linkedin\.com\/in\/([A-Za-z0-9\-_%]+)\/?(\?.*)?$/i.exec(trimmed);
   return Boolean(match && match[2] && match[2].length >= 2);
 }
 
@@ -130,14 +126,10 @@ export function buildWhatsAppLink(
     );
   }
 
-  const normalizedPhone = phone
-    ? normalisePhone(phone, defaultCountryCode)
-    : null;
+  const normalizedPhone = phone ? normalisePhone(phone, defaultCountryCode) : null;
 
   if (!normalizedPhone) {
-    warnings.push(
-      "No WhatsApp number on file, you will choose the contact in WhatsApp."
-    );
+    warnings.push("No WhatsApp number on file, you will choose the contact in WhatsApp.");
   }
 
   const encoded = encodeURIComponent(normalizedMessage);
@@ -148,8 +140,7 @@ export function buildWhatsAppLink(
   return {
     url,
     mode: "open_url",
-    instruction:
-      "WhatsApp will open with your message ready. Review it and press Send.",
+    instruction: "WhatsApp will open with your message ready. Review it and press Send.",
     warnings,
   };
 }
@@ -266,17 +257,9 @@ export function buildHandoff(input: HandoffInput): HandoffResult {
         input.defaultCountryCode ?? "91"
       );
     case "gmail":
-      return buildGmailLink(
-        input.recipient ?? null,
-        input.subject ?? "",
-        input.message
-      );
+      return buildGmailLink(input.recipient ?? null, input.subject ?? "", input.message);
     case "mailto":
-      return buildMailtoLink(
-        input.recipient ?? null,
-        input.subject ?? "",
-        input.message
-      );
+      return buildMailtoLink(input.recipient ?? null, input.subject ?? "", input.message);
     case "linkedin":
       return buildLinkedInHandoff(
         input.message,

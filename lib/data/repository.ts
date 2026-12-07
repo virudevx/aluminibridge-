@@ -51,10 +51,7 @@ export class LocalAlumniRepository implements AlumniRepository {
 
   async listPublicAlumni(): Promise<PublicAlumniProfile[]> {
     return DEMO_ALUMNI.filter(
-      (item) =>
-        item.isOptedIn &&
-        item.isVerified &&
-        item.visibility === "visible"
+      (item) => item.isOptedIn && item.isVerified && item.visibility === "visible"
     )
       .map(withDynamicRequests)
       .map(toPublicAlumni);
@@ -155,7 +152,8 @@ export function updateServerMatchTracking(input: {
   }
 
   const record: ServerMatchTrackingRecord = {
-    savedMatchId: input.savedMatchId || existing?.savedMatchId || `saved-${input.alumniId}`,
+    savedMatchId:
+      input.savedMatchId || existing?.savedMatchId || `saved-${input.alumniId}`,
     studentProfileId: input.studentProfileId,
     alumniId: input.alumniId,
     status: input.status,

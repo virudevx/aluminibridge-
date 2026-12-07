@@ -52,10 +52,7 @@ export function Alert({
         className
       )}
     >
-      <Icon
-        className={cn("mt-0.5 h-4 w-4 shrink-0", iconColor)}
-        aria-hidden="true"
-      />
+      <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", iconColor)} aria-hidden="true" />
       <div className="min-w-0 flex-1 space-y-1">
         {title ? <p className="font-semibold">{title}</p> : null}
         <div>{children}</div>

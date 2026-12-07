@@ -83,7 +83,11 @@ describe("Explainable Matching Engine (Section 21.1)", () => {
   it("3. same role family scores below an exact role and above an unrelated role", () => {
     const exact = scoreRole(["Frontend Engineer"], "Frontend Engineer", "frontend");
     const sameFamily = scoreRole(["Frontend Engineer"], "UI Engineer", "frontend");
-    const relatedFamily = scoreRole(["Frontend Engineer"], "Software Engineer", "fullstack");
+    const relatedFamily = scoreRole(
+      ["Frontend Engineer"],
+      "Software Engineer",
+      "fullstack"
+    );
     const unrelated = scoreRole(["Frontend Engineer"], "Data Scientist", "data_science");
 
     expect(exact.score).toBe(1.0);
@@ -148,7 +152,9 @@ describe("Explainable Matching Engine (Section 21.1)", () => {
   });
 
   it("9. scores remain between 0 and 100 across presets and extremes", () => {
-    for (const preset of Object.keys(WEIGHT_PRESETS) as Array<keyof typeof WEIGHT_PRESETS>) {
+    for (const preset of Object.keys(WEIGHT_PRESETS) as Array<
+      keyof typeof WEIGHT_PRESETS
+    >) {
       const result = rankMatches(
         { ...DEMO_STUDENT_PREFERENCES, presetOverride: preset },
         DEMO_ALUMNI,

@@ -8,10 +8,7 @@ export function Card({
 }: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
   return (
     <div
-      className={cn(
-        "rounded-xl border border-slate-200 bg-white shadow-xs",
-        className
-      )}
+      className={cn("rounded-xl border border-slate-200 bg-white shadow-xs", className)}
       {...rest}
     >
       {children}
@@ -27,9 +24,7 @@ export function CardHeader({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("border-b border-slate-100 px-5 py-4", className)}>
-      {children}
-    </div>
+    <div className={cn("border-b border-slate-100 px-5 py-4", className)}>{children}</div>
   );
 }
 
@@ -45,10 +40,7 @@ export function CardTitle({
   return (
     <h2
       id={id}
-      className={cn(
-        "text-lg font-semibold tracking-tight text-[#111827]",
-        className
-      )}
+      className={cn("text-lg font-semibold tracking-tight text-[#111827]", className)}
     >
       {children}
     </h2>
@@ -62,9 +54,7 @@ export function CardDescription({
   className?: string;
   children: ReactNode;
 }) {
-  return (
-    <p className={cn("mt-1 text-sm text-[#475569]", className)}>{children}</p>
-  );
+  return <p className={cn("mt-1 text-sm text-[#475569]", className)}>{children}</p>;
 }
 
 export function CardContent({

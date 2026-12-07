@@ -13,11 +13,7 @@ export const metadata: Metadata = {
     "Generate, edit, and copy respectful guidance-first outreach drafts grounded in shared campus context.",
 };
 
-async function OutreachLoader({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function OutreachLoader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const repo = getAlumniRepository();
   const alumni = await repo.getPublicAlumniById(id);
@@ -33,7 +29,9 @@ export default function OutreachPage(props: PageProps<"/outreach/[id]">) {
   return (
     <PageShell className="space-y-6">
       <DemoNotice />
-      <Suspense fallback={<LoadingState label="Loading outreach composer..." cards={2} />}>
+      <Suspense
+        fallback={<LoadingState label="Loading outreach composer..." cards={2} />}
+      >
         <OutreachLoader params={props.params} />
       </Suspense>
     </PageShell>

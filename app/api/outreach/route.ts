@@ -1,68 +1,23 @@
 import { NextResponse } from "next/server";
+import {
+  apiServerError,
+  enforceApiRateLimit,
+  parseValidatedJson,
+} from "@/lib/api/request";
 import { getAlumniRepository } from "@/lib/data/repository";
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
 import { generateOutreachMessage } from "@/lib/outreach/generate";
-import { formatZodErrors, outreachRequestSchema } from "@/lib/validation/schemas";
-
-const MAX_BODY_BYTES = 16_384;
+import { outreachRequestSchema } from "@/lib/validation/schemas";
 
 export async function POST(request: Request) {
   try {
-    const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request payload exceeds the maximum allowed size.",
-          },
-        },
-        { status: 413 }
-      );
-    }
+    const rateLimited = enforceApiRateLimit(request, "outreach", 60);
+    if (rateLimited) return rateLimited;
 
-    const rawText = await request.text();
-    if (rawText.length > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request payload exceeds the maximum allowed size.",
-          },
-        },
-        { status: 413 }
-      );
-    }
-
-    let body: unknown;
-    try {
-      body = rawText ? JSON.parse(rawText) : {};
-    } catch {
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_JSON",
-            message: "Request body must be valid JSON.",
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    const parsed = outreachRequestSchema.safeParse(body);
-    if (!parsed.success) {
-      const formatted = formatZodErrors(parsed.error);
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_OUTREACH_REQUEST",
-            message: formatted.message,
-            fields: formatted.fields,
-          },
-        },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseValidatedJson(request, outreachRequestSchema, {
+      invalidCode: "INVALID_OUTREACH_REQUEST",
+    });
+    if (!parsed.ok) return parsed.response;
 
     const repo = getAlumniRepository();
     const alumni = await repo.getPublicAlumniById(parsed.data.alumniId);
@@ -83,8 +38,7 @@ export async function POST(request: Request) {
       ? {
           fullName: parsed.data.studentProfile.fullName,
           campusName:
-            parsed.data.studentProfile.campusName ??
-            DEMO_STUDENT_PREFERENCES.campusName,
+            parsed.data.studentProfile.campusName ?? DEMO_STUDENT_PREFERENCES.campusName,
           department: parsed.data.studentProfile.department,
           graduationYear: parsed.data.studentProfile.graduationYear,
           skills: parsed.data.studentProfile.skills,
@@ -118,14 +72,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json(generated, { status: 200 });
   } catch {
-    return NextResponse.json(
-      {
-        error: {
-          code: "OUTREACH_GENERATION_FAILED",
-          message: "Unable to generate an outreach draft right now. Please try again.",
-        },
-      },
-      { status: 500 }
+    return apiServerError(
+      "OUTREACH_GENERATION_FAILED",
+      "Unable to generate an outreach draft right now. Please try again."
     );
   }
 }

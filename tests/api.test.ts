@@ -9,6 +9,7 @@ import {
   resetServerOutreachStateForTests,
 } from "@/lib/data/repository";
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
+import { resetGeneralApiRateLimitsForTests } from "@/lib/api/request";
 import { resetHandoffRateLimitsForTests } from "@/lib/outreach/rate-limit";
 
 function jsonRequest(url: string, body: unknown): Request {
@@ -21,6 +22,7 @@ function jsonRequest(url: string, body: unknown): Request {
 
 describe("API Route Contracts (Section 21.3)", () => {
   beforeEach(() => {
+    resetGeneralApiRateLimitsForTests();
     resetHandoffRateLimitsForTests();
     resetServerOutreachStateForTests();
   });
@@ -186,6 +188,7 @@ describe("API Route Contracts (Section 21.3)", () => {
 
 describe("Outreach Handoff API Contracts (Phase 6B.3)", () => {
   beforeEach(() => {
+    resetGeneralApiRateLimitsForTests();
     resetHandoffRateLimitsForTests();
     resetServerOutreachStateForTests();
   });
@@ -346,5 +349,58 @@ describe("Outreach Handoff API Contracts (Phase 6B.3)", () => {
 
     const afterSecond = await repo.getPublicAlumniById("demo-alumni-01");
     expect(afterSecond?.currentRequests).toBe(initialRequests + 1);
+  });
+
+  it("enforces per-endpoint rate limiting (429) and rejects malformed/oversized JSON", async () => {
+    const malformedRes = await postMatches(
+      new Request("http://localhost/api/matches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{bad-json",
+      })
+    );
+    expect(malformedRes.status).toBe(400);
+    const malformedBody = await malformedRes.json();
+    expect(malformedBody.error.code).toBe("INVALID_JSON");
+
+    const oversizedRes = await postMatches(
+      new Request("http://localhost/api/matches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ padding: "x".repeat(20_000) }),
+      })
+    );
+    expect(oversizedRes.status).toBe(413);
+    const oversizedBody = await oversizedRes.json();
+    expect(oversizedBody.error.code).toBe("PAYLOAD_TOO_LARGE");
+
+    for (let i = 0; i < 20; i++) {
+      const res = await postAlumniJoin(
+        new Request("http://localhost/api/alumni/join", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-forwarded-for": "203.0.113.77",
+          },
+          body: JSON.stringify({}),
+        })
+      );
+      expect(res.status).toBe(400);
+    }
+
+    const throttled = await postAlumniJoin(
+      new Request("http://localhost/api/alumni/join", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": "203.0.113.77",
+        },
+        body: JSON.stringify({}),
+      })
+    );
+    expect(throttled.status).toBe(429);
+    expect(throttled.headers.get("Retry-After")).toBe("60");
+    const throttledBody = await throttled.json();
+    expect(throttledBody.error.code).toBe("TOO_MANY_REQUESTS");
   });
 });

@@ -3,10 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
-import {
-  isValidLinkedInProfileUrl,
-  normalisePhone,
-} from "@/lib/outreach/handoff";
+import { ChannelConsentSection } from "@/components/alumni/ChannelConsentSection";
 import {
   SUGGESTED_CITIES,
   SUGGESTED_COMPANIES,
@@ -15,10 +12,7 @@ import {
   SUGGESTED_SKILLS,
 } from "@/lib/demo-data/student";
 import { saveAlumniJoinSubmission } from "@/lib/data/browser-store";
-import {
-  useAlumniJoinSubmissions,
-  useIsHydrated,
-} from "@/lib/data/use-browser-store";
+import { useAlumniJoinSubmissions, useIsHydrated } from "@/lib/data/use-browser-store";
 import {
   OBJECTIVE_LABELS,
   type AlumniJoinSubmission,
@@ -41,12 +35,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
-import {
-  FieldWrapper,
-  SelectInput,
-  TextArea,
-  TextInput,
-} from "@/components/ui/Field";
+import { FieldWrapper, SelectInput, TextArea, TextInput } from "@/components/ui/Field";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { ChipInput } from "@/components/ui/SkillChip";
 
@@ -111,14 +100,13 @@ function AlumniJoinFormInner() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedRecord, setSubmittedRecord] =
-    useState<AlumniJoinSubmission | null>(null);
+  const [submittedRecord, setSubmittedRecord] = useState<AlumniJoinSubmission | null>(
+    null
+  );
 
   const toggleHelpTopic = (topic: StudentObjective) => {
     setHelpTopics((prev) =>
-      prev.includes(topic)
-        ? prev.filter((item) => item !== topic)
-        : [...prev, topic]
+      prev.includes(topic) ? prev.filter((item) => item !== topic) : [...prev, topic]
     );
     setFieldErrors((prev) => {
       if (!prev.helpTopics) return prev;
@@ -179,9 +167,7 @@ function AlumniJoinFormInner() {
       const data = await res.json();
       if (!res.ok) {
         setFieldErrors(data?.error?.fields ?? {});
-        setSubmitError(
-          data?.error?.message ?? "Unable to submit your opt-in profile."
-        );
+        setSubmitError(data?.error?.message ?? "Unable to submit your opt-in profile.");
         return;
       }
 
@@ -202,9 +188,9 @@ function AlumniJoinFormInner() {
       <div className="space-y-6">
         <Alert variant="success" title="Alumni profile submitted — Pending verification">
           <p>
-            Thank you, <strong>{submittedRecord.fullName}</strong>. Your opt-in profile has
-            been recorded with status <strong>Pending verification</strong>. Your private
-            email and preferred contact method were not stored in public outputs.
+            Thank you, <strong>{submittedRecord.fullName}</strong>. Your opt-in profile
+            has been recorded with status <strong>Pending verification</strong>. Your
+            private email and preferred contact method were not stored in public outputs.
           </p>
         </Alert>
 
@@ -221,13 +207,12 @@ function AlumniJoinFormInner() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-[#475569]">
             <p>
-              <strong>Department &amp; Year:</strong> {submittedRecord.department} (Class of{" "}
-              {submittedRecord.graduationYear})
+              <strong>Department &amp; Year:</strong> {submittedRecord.department} (Class
+              of {submittedRecord.graduationYear})
             </p>
             <p>
-              <strong>Monthly request capacity:</strong>{" "}
-              {submittedRecord.monthlyCapacity} students/month ·{" "}
-              {submittedRecord.isAvailable ? "Available" : "Paused"}
+              <strong>Monthly request capacity:</strong> {submittedRecord.monthlyCapacity}{" "}
+              students/month · {submittedRecord.isAvailable ? "Available" : "Paused"}
             </p>
             <p>
               <strong>Help topics:</strong>{" "}
@@ -258,32 +243,43 @@ function AlumniJoinFormInner() {
           Join as an Opted-In Alumnus
         </h1>
         <p className="max-w-2xl text-sm text-[#475569]">
-          Support students from your campus on your own terms. Control which topics you help
-          with, cap your monthly requests, and keep personal contact details private.
+          Support students from your campus on your own terms. Control which topics you
+          help with, cap your monthly requests, and keep personal contact details private.
         </p>
       </div>
 
-      <Alert variant="info" title="How visibility, verification, and capacity protect you">
+      <Alert
+        variant="info"
+        title="How visibility, verification, and capacity protect you"
+      >
         <div className="grid gap-3 pt-1 text-xs sm:grid-cols-3">
           <div className="flex items-start gap-2">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+            <ShieldCheck
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]"
+              aria-hidden="true"
+            />
             <span>
               <strong>Consent &amp; verification:</strong> New submissions remain{" "}
-              <em>Pending verification</em> and only opted-in, visible profiles are matched.
+              <em>Pending verification</em> and only opted-in, visible profiles are
+              matched.
             </span>
           </div>
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" aria-hidden="true" />
+            <CheckCircle2
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]"
+              aria-hidden="true"
+            />
             <span>
-              <strong>Monthly capacity cap:</strong> Once you reach your limit (0–50/month),
-              the matching engine automatically excludes you from new recommendations.
+              <strong>Monthly capacity cap:</strong> Once you reach your limit
+              (0–50/month), the matching engine automatically excludes you from new
+              recommendations.
             </span>
           </div>
           <div className="flex items-start gap-2">
             <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
             <span>
-              <strong>Private contact details:</strong> Your email and contact preference are
-              never exposed on public pages or API responses.
+              <strong>Private contact details:</strong> Your email and contact preference
+              are never exposed on public pages or API responses.
             </span>
           </div>
         </div>
@@ -300,8 +296,8 @@ function AlumniJoinFormInner() {
           <CardHeader>
             <CardTitle>Alumni Opt-In Details</CardTitle>
             <CardDescription>
-              All fields marked with * are required. Do not enter real private personal emails
-              when testing Demo Mode.
+              All fields marked with * are required. Do not enter real private personal
+              emails when testing Demo Mode.
             </CardDescription>
           </CardHeader>
 
@@ -386,9 +382,7 @@ function AlumniJoinFormInner() {
                     min={VALIDATION_LIMITS.graduationYearMin}
                     max={VALIDATION_LIMITS.graduationYearMax}
                     value={graduationYear || ""}
-                    onChange={(e) =>
-                      setGraduationYear(Number(e.target.value) || 0)
-                    }
+                    onChange={(e) => setGraduationYear(Number(e.target.value) || 0)}
                     hasError={Boolean(fieldErrors.graduationYear)}
                   />
                 </FieldWrapper>
@@ -497,9 +491,7 @@ function AlumniJoinFormInner() {
                         onChange={() => toggleHelpTopic(topic)}
                         className="h-4 w-4 accent-[#2563EB]"
                       />
-                      <span className="text-[#111827]">
-                        {OBJECTIVE_LABELS[topic]}
-                      </span>
+                      <span className="text-[#111827]">{OBJECTIVE_LABELS[topic]}</span>
                     </label>
                   );
                 })}
@@ -563,171 +555,29 @@ function AlumniJoinFormInner() {
               />
             </FieldWrapper>
 
-            {/* Phase 6B.5: Per-channel outreach consent */}
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
-              <div className="space-y-1">
-                <h3 className="text-sm font-semibold text-[#0F172A]">
-                  How students can reach you
-                </h3>
-                <p className="text-xs text-[#475569]">
-                  Unchecked channels stay completely hidden from students. Private values are
-                  never displayed as text in the student interface.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
-                  <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#111827]">
-                    <input
-                      type="checkbox"
-                      checked={whatsappConsent}
-                      onChange={(e) => setWhatsappConsent(e.target.checked)}
-                      className="h-4 w-4 accent-[#2563EB]"
-                    />
-                    <span>Students may message me on WhatsApp</span>
-                  </label>
-                  <p className="text-xs text-[#475569]">
-                    Your number is never shown in student cards. It is embedded only inside the
-                    wa.me click-to-chat URL when a matched student clicks Send (which by
-                    WhatsApp&apos;s design contains the number).
-                  </p>
-                  {whatsappConsent ? (
-                    <FieldWrapper
-                      id="alumni-whatsapp-number"
-                      label="WhatsApp phone number (optional in demo)"
-                      hint={
-                        whatsappNumber.trim()
-                          ? normalisePhone(whatsappNumber)
-                            ? `Normalised format: ${normalisePhone(whatsappNumber)}`
-                            : "Include country code or 10-digit mobile number"
-                          : "Leave blank to use no-recipient wa.me fallback."
-                      }
-                      error={fieldErrors.whatsappNumber}
-                    >
-                      <TextInput
-                        id="alumni-whatsapp-number"
-                        type="tel"
-                        value={whatsappNumber}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setWhatsappNumber(val);
-                          if (val.trim() && !normalisePhone(val)) {
-                            setFieldErrors((prev) => ({
-                              ...prev,
-                              whatsappNumber:
-                                "Enter a valid phone number (8–15 digits, e.g., +91 98765 43210).",
-                            }));
-                          } else {
-                            setFieldErrors((prev) => {
-                              const copy = { ...prev };
-                              delete copy.whatsappNumber;
-                              return copy;
-                            });
-                          }
-                        }}
-                        placeholder="e.g., +91 98765 43210"
-                        hasError={Boolean(fieldErrors.whatsappNumber)}
-                      />
-                    </FieldWrapper>
-                  ) : null}
-                </div>
-
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-                  <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#111827]">
-                    <input
-                      type="checkbox"
-                      checked={emailConsent}
-                      onChange={(e) => setEmailConsent(e.target.checked)}
-                      className="h-4 w-4 accent-[#2563EB]"
-                    />
-                    <span>Students may email me (uses your private contact email above)</span>
-                  </label>
-                  <p className="text-xs text-[#475569]">
-                    Your email is never displayed to students as text. It is placed inside the
-                    Gmail or mailto handoff link only when you have capacity.
-                  </p>
-                </div>
-
-                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
-                  <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#111827]">
-                    <input
-                      type="checkbox"
-                      checked={linkedinConsent}
-                      onChange={(e) => setLinkedinConsent(e.target.checked)}
-                      className="h-4 w-4 accent-[#2563EB]"
-                    />
-                    <span>Students may message me on LinkedIn</span>
-                  </label>
-                  <p className="text-xs text-[#475569]">
-                    Your profile URL is never shown in student cards. It only opens when a
-                    matched student clicks Copy and open LinkedIn.
-                  </p>
-                  {linkedinConsent ? (
-                    <FieldWrapper
-                      id="alumni-linkedin-url"
-                      label="LinkedIn profile URL (optional)"
-                      hint="Must start with https://www.linkedin.com/in/ or https://linkedin.com/in/."
-                      error={fieldErrors.linkedinUrl}
-                    >
-                      <TextInput
-                        id="alumni-linkedin-url"
-                        type="url"
-                        value={linkedinUrl}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setLinkedinUrl(val);
-                          if (val.trim() && !isValidLinkedInProfileUrl(val)) {
-                            setFieldErrors((prev) => ({
-                              ...prev,
-                              linkedinUrl:
-                                "Enter a valid profile URL starting with https://www.linkedin.com/in/.",
-                            }));
-                          } else {
-                            setFieldErrors((prev) => {
-                              const copy = { ...prev };
-                              delete copy.linkedinUrl;
-                              return copy;
-                            });
-                          }
-                        }}
-                        placeholder="https://www.linkedin.com/in/your-handle"
-                        hasError={Boolean(fieldErrors.linkedinUrl)}
-                      />
-                    </FieldWrapper>
-                  ) : null}
-                </div>
-              </div>
-
-              <fieldset className="space-y-2 pt-1">
-                <legend className="text-xs font-semibold text-[#0F172A]">
-                  Preferred outreach channel (shown as a badge to students)
-                </legend>
-                <div className="flex flex-wrap gap-3 text-xs">
-                  {(
-                    [
-                      { value: "email", label: "Email" },
-                      { value: "whatsapp", label: "WhatsApp" },
-                      { value: "linkedin", label: "LinkedIn" },
-                      { value: null, label: "No preference" },
-                    ] as const
-                  ).map((opt) => (
-                    <label
-                      key={String(opt.value)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[#111827]"
-                    >
-                      <input
-                        type="radio"
-                        name="preferredChannel"
-                        checked={preferredChannel === opt.value}
-                        onChange={() => setPreferredChannel(opt.value)}
-                        className="accent-[#2563EB]"
-                      />
-                      <span>{opt.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
+            <ChannelConsentSection
+              whatsappConsent={whatsappConsent}
+              whatsappNumber={whatsappNumber}
+              emailConsent={emailConsent}
+              linkedinConsent={linkedinConsent}
+              linkedinUrl={linkedinUrl}
+              preferredChannel={preferredChannel}
+              fieldErrors={fieldErrors}
+              onWhatsappConsentChange={setWhatsappConsent}
+              onWhatsappNumberChange={setWhatsappNumber}
+              onEmailConsentChange={setEmailConsent}
+              onLinkedinConsentChange={setLinkedinConsent}
+              onLinkedinUrlChange={setLinkedinUrl}
+              onPreferredChannelChange={setPreferredChannel}
+              onSetFieldError={(field, error) =>
+                setFieldErrors((prev) => {
+                  if (error) return { ...prev, [field]: error };
+                  const copy = { ...prev };
+                  delete copy[field];
+                  return copy;
+                })
+              }
+            />
 
             <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
               <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[#111827]">
@@ -758,9 +608,9 @@ function AlumniJoinFormInner() {
                   className="mt-1 h-4 w-4 accent-[#2563EB]"
                 />
                 <span>
-                  I explicitly consent to showing my career profile (name, graduation year,
-                  department, company, role, city, skills, and help topics—never my email or
-                  private contact method) to verified students once reviewed.{" "}
+                  I explicitly consent to showing my career profile (name, graduation
+                  year, department, company, role, city, skills, and help topics—never my
+                  email or private contact method) to verified students once reviewed.{" "}
                   <span className="text-[#B91C1C]">*</span>
                 </span>
               </label>
@@ -795,9 +645,7 @@ function AlumniJoinFormInner() {
                 className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2"
               >
                 <div>
-                  <span className="font-medium text-[#111827]">
-                    {item.fullName}
-                  </span>{" "}
+                  <span className="font-medium text-[#111827]">{item.fullName}</span>{" "}
                   <span className="text-[#475569]">
                     — {item.jobTitle} at {item.company}
                   </span>

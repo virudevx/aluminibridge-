@@ -1,14 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Edit3,
-  Plus,
-  RefreshCw,
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { Edit3, Plus, RefreshCw, Search, Sparkles } from "lucide-react";
 import {
   loadDemoStudentPreferences,
   removeSavedMatch,
@@ -49,6 +43,8 @@ export function MatchesExplorer() {
   return <MatchesExplorerInner />;
 }
 
+const MATCH_PAGE_SIZE = 5;
+
 function MatchesExplorerInner() {
   const savedMatches = useSavedMatches();
   const feedbackList = useMatchFeedback();
@@ -56,10 +52,20 @@ function MatchesExplorerInner() {
 
   const [presetOverride, setPresetOverride] = useState<WeightPresetId | "">("");
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(MATCH_PAGE_SIZE);
   const [response, setResponse] = useState<MatchResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(preferences));
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(query);
+      setVisibleCount(MATCH_PAGE_SIZE);
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   const fetchMatches = async (
     prefs: StudentPreferences,
@@ -84,7 +90,7 @@ function MatchesExplorerInner() {
           objective: prefs.objective,
           ...(override ? { presetOverride: override } : {}),
           introduction: prefs.introduction,
-          limit: 5,
+          limit: 15,
         }),
       });
 
@@ -129,7 +135,7 @@ function MatchesExplorerInner() {
             objective: preferences.objective,
             ...(presetOverride ? { presetOverride } : {}),
             introduction: preferences.introduction,
-            limit: 5,
+            limit: 15,
           }),
         });
 
@@ -178,7 +184,7 @@ function MatchesExplorerInner() {
 
   const filteredMatches = useMemo(() => {
     if (!response) return [];
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     if (!q) return response.matches;
     return response.matches.filter(({ alumni }) => {
       return (
@@ -189,7 +195,12 @@ function MatchesExplorerInner() {
         alumni.skills.some((s) => s.toLowerCase().includes(q))
       );
     });
-  }, [response, query]);
+  }, [response, debouncedQuery]);
+
+  const visibleMatches = useMemo(
+    () => filteredMatches.slice(0, visibleCount),
+    [filteredMatches, visibleCount]
+  );
 
   const handleLoadDemoAndMatch = () => {
     loadDemoStudentPreferences();
@@ -198,55 +209,58 @@ function MatchesExplorerInner() {
     setToastMessage("Demo student profile loaded. Ranking alumni matches...");
   };
 
-  const handleToggleSave = async (match: RankedMatch) => {
-    if (savedIds.has(match.alumniId)) {
-      removeSavedMatch(match.alumniId);
-      setToastMessage(`Removed ${match.alumni.fullName} from saved connections.`);
-      return;
-    }
+  const handleToggleSave = useCallback(
+    async (match: RankedMatch) => {
+      if (savedIds.has(match.alumniId)) {
+        removeSavedMatch(match.alumniId);
+        setToastMessage(`Removed ${match.alumni.fullName} from saved connections.`);
+        return;
+      }
 
-    upsertSavedMatch({
-      alumniId: match.alumniId,
-      alumniName: match.alumni.fullName,
-      alumniCompany: match.alumni.company,
-      alumniRole: match.alumni.jobTitle,
-      alumniCity: match.alumni.city,
-      score: match.score,
-      breakdown: match.breakdown,
-      reasons: match.reasons,
-      sharedSkills: match.sharedSkills,
-      status: "saved",
-    });
-
-    try {
-      await fetch("/api/interactions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentProfileId: preferences?.profileId || "demo-student",
-          alumniId: match.alumniId,
-          score: match.score,
-          status: "saved",
-          breakdown: match.breakdown,
-          reasons: match.reasons,
-          sharedSkills: match.sharedSkills,
-        }),
+      upsertSavedMatch({
+        alumniId: match.alumniId,
+        alumniName: match.alumni.fullName,
+        alumniCompany: match.alumni.company,
+        alumniRole: match.alumni.jobTitle,
+        alumniCity: match.alumni.city,
+        score: match.score,
+        breakdown: match.breakdown,
+        reasons: match.reasons,
+        sharedSkills: match.sharedSkills,
+        status: "saved",
       });
-    } catch {
-      // Local persistence already updated cleanly
-    }
 
-    setToastMessage(`Saved ${match.alumni.fullName} to your connection tracker.`);
-  };
+      try {
+        await fetch("/api/interactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            studentProfileId: preferences?.profileId || "demo-student",
+            alumniId: match.alumniId,
+            score: match.score,
+            status: "saved",
+            breakdown: match.breakdown,
+            reasons: match.reasons,
+            sharedSkills: match.sharedSkills,
+          }),
+        });
+      } catch {
+        // Local persistence already updated cleanly
+      }
 
-  const handleFeedback = (alumniId: string, isRelevant: boolean) => {
+      setToastMessage(`Saved ${match.alumni.fullName} to your connection tracker.`);
+    },
+    [savedIds, preferences]
+  );
+
+  const handleFeedback = useCallback((alumniId: string, isRelevant: boolean) => {
     saveMatchFeedback(alumniId, isRelevant);
     setToastMessage(
       isRelevant
         ? "Marked recommendation as relevant."
         : "Feedback recorded: marked as not relevant."
     );
-  };
+  }, []);
 
   const handleApplyRecovery = (
     field: "preferredCities" | "targetRoles" | "skills",
@@ -286,8 +300,7 @@ function MatchesExplorerInner() {
 
   const completeness = calculateProfileCompleteness(preferences);
   const activePreset =
-    response?.meta.presetUsed ??
-    (presetOverride || "interview_preparation");
+    response?.meta.presetUsed ?? (presetOverride || "interview_preparation");
 
   return (
     <div className="space-y-6">
@@ -307,7 +320,8 @@ function MatchesExplorerInner() {
                 </Badge>
               </div>
               <p className="text-sm text-[#475569]">
-                Profile: <strong className="text-[#111827]">{preferences.fullName}</strong> ·{" "}
+                Profile:{" "}
+                <strong className="text-[#111827]">{preferences.fullName}</strong> ·{" "}
                 Objective:{" "}
                 <strong className="text-[#111827]">
                   {OBJECTIVE_LABELS[preferences.objective]}
@@ -459,7 +473,7 @@ function MatchesExplorerInner() {
       {!isLoading && !errorMessage && response ? (
         filteredMatches.length > 0 ? (
           <div className="space-y-4" aria-live="polite">
-            {filteredMatches.map((match, index) => (
+            {visibleMatches.map((match, index) => (
               <MatchCard
                 key={match.alumniId}
                 match={match}
@@ -471,13 +485,31 @@ function MatchesExplorerInner() {
                 onFeedback={handleFeedback}
               />
             ))}
+            {filteredMatches.length > visibleMatches.length ? (
+              <div className="flex justify-center pt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setVisibleCount((prev) => prev + MATCH_PAGE_SIZE)}
+                >
+                  Show more matches ({filteredMatches.length - visibleMatches.length}{" "}
+                  remaining)
+                </Button>
+              </div>
+            ) : null}
           </div>
         ) : (
           <EmptyState
             title="No matches match your search filter"
             description="Clear the filter box or edit your onboarding targets to view all ranked alumni."
             action={
-              <Button variant="outline" onClick={() => setQuery("")}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setQuery("");
+                  setDebouncedQuery("");
+                }}
+              >
                 Clear filter
               </Button>
             }

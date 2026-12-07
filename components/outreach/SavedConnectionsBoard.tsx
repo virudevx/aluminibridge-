@@ -11,10 +11,7 @@ import {
   MessageSquareText,
   Trash2,
 } from "lucide-react";
-import {
-  removeSavedMatch,
-  updateSavedMatchStatus,
-} from "@/lib/data/browser-store";
+import { removeSavedMatch, updateSavedMatchStatus } from "@/lib/data/browser-store";
 import { useIsHydrated, useSavedMatches } from "@/lib/data/use-browser-store";
 import {
   SAVED_STATUS_LABELS,
@@ -74,10 +71,13 @@ function ChannelIcon({ channel }: { channel?: HandoffChannel | null }) {
   return null;
 }
 
+const SAVED_PAGE_SIZE = 10;
+
 function SavedConnectionsBoardInner() {
   const savedMatches = useSavedMatches();
   const [nowMs] = useState(() => Date.now());
   const [statusFilter, setStatusFilter] = useState<SavedMatchStatus | "all">("all");
+  const [visibleCount, setVisibleCount] = useState(SAVED_PAGE_SIZE);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const needsConfirmSent = (item: SavedMatch): boolean => {
@@ -104,10 +104,12 @@ function SavedConnectionsBoardInner() {
     return savedMatches.filter((item) => item.status === statusFilter);
   }, [savedMatches, statusFilter]);
 
-  const handleStatusChange = async (
-    item: SavedMatch,
-    nextStatus: SavedMatchStatus
-  ) => {
+  const visibleConnections = useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount]
+  );
+
+  const handleStatusChange = async (item: SavedMatch, nextStatus: SavedMatchStatus) => {
     updateSavedMatchStatus(item.alumniId, nextStatus);
     try {
       await fetch("/api/interactions", {
@@ -142,7 +144,8 @@ function SavedConnectionsBoardInner() {
             Saved Connections &amp; Outreach Tracker
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Track who you have shortlisted, drafted outreach for, contacted, and heard back from.
+            Track who you have shortlisted, drafted outreach for, contacted, and heard
+            back from.
           </p>
         </div>
         <Link href="/matches" className={buttonLinkClass("primary", "sm")}>
@@ -207,9 +210,10 @@ function SavedConnectionsBoardInner() {
               <SelectInput
                 id="saved-status-filter"
                 value={statusFilter}
-                onChange={(e) =>
-                  setStatusFilter(e.target.value as SavedMatchStatus | "all")
-                }
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as SavedMatchStatus | "all");
+                  setVisibleCount(SAVED_PAGE_SIZE);
+                }}
               >
                 <option value="all">All statuses</option>
                 {ALL_STATUSES.map((status) => (
@@ -248,7 +252,7 @@ function SavedConnectionsBoardInner() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filtered.map((item) => (
+                  {visibleConnections.map((item) => (
                     <tr key={item.alumniId} className="hover:bg-slate-50/70">
                       <td className="px-4 py-3.5 font-medium text-[#111827]">
                         <Link
@@ -270,20 +274,14 @@ function SavedConnectionsBoardInner() {
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2">
-                          <label
-                            htmlFor={`status-${item.alumniId}`}
-                            className="sr-only"
-                          >
+                          <label htmlFor={`status-${item.alumniId}`} className="sr-only">
                             Status for {item.alumniName}
                           </label>
                           <SelectInput
                             id={`status-${item.alumniId}`}
                             value={item.status}
                             onChange={(e) =>
-                              handleStatusChange(
-                                item,
-                                e.target.value as SavedMatchStatus
-                              )
+                              handleStatusChange(item, e.target.value as SavedMatchStatus)
                             }
                             className="min-h-[38px] w-44 py-1 text-xs"
                           >
@@ -334,7 +332,10 @@ function SavedConnectionsBoardInner() {
                             aria-label={`Remove ${item.alumniName}`}
                             onClick={() => handleRemove(item)}
                           >
-                            <Trash2 className="h-4 w-4 text-[#B91C1C]" aria-hidden="true" />
+                            <Trash2
+                              className="h-4 w-4 text-[#B91C1C]"
+                              aria-hidden="true"
+                            />
                           </Button>
                         </div>
                       </td>
@@ -347,7 +348,7 @@ function SavedConnectionsBoardInner() {
 
           {/* Mobile Stacked Cards */}
           <div className="space-y-3 md:hidden">
-            {filtered.map((item) => (
+            {visibleConnections.map((item) => (
               <Card key={item.alumniId}>
                 <CardContent className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -435,6 +436,19 @@ function SavedConnectionsBoardInner() {
               </Card>
             ))}
           </div>
+
+          {filtered.length > visibleConnections.length ? (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setVisibleCount((prev) => prev + SAVED_PAGE_SIZE)}
+              >
+                Show more connections ({filtered.length - visibleConnections.length}{" "}
+                remaining)
+              </Button>
+            </div>
+          ) : null}
         </>
       )}
 

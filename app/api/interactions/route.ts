@@ -1,73 +1,25 @@
 import { NextResponse } from "next/server";
 import {
+  apiServerError,
+  enforceApiRateLimit,
+  parseValidatedJson,
+} from "@/lib/api/request";
+import {
   getAlumniRepository,
   recordOutreachEvent,
   updateServerMatchTracking,
 } from "@/lib/data/repository";
-import {
-  formatZodErrors,
-  interactionRequestSchema,
-} from "@/lib/validation/schemas";
-
-const MAX_BODY_BYTES = 16_384;
+import { interactionRequestSchema } from "@/lib/validation/schemas";
 
 export async function POST(request: Request) {
   try {
-    const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request payload exceeds the maximum allowed size.",
-          },
-        },
-        { status: 413 }
-      );
-    }
+    const rateLimited = enforceApiRateLimit(request, "interactions", 90);
+    if (rateLimited) return rateLimited;
 
-    const rawText = await request.text();
-    if (rawText.length > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request payload exceeds the maximum allowed size.",
-          },
-        },
-        { status: 413 }
-      );
-    }
-
-    let body: unknown;
-    try {
-      body = rawText ? JSON.parse(rawText) : {};
-    } catch {
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_JSON",
-            message: "Request body must be valid JSON.",
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    const parsed = interactionRequestSchema.safeParse(body);
-    if (!parsed.success) {
-      const formatted = formatZodErrors(parsed.error);
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_INTERACTION",
-            message: formatted.message,
-            fields: formatted.fields,
-          },
-        },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseValidatedJson(request, interactionRequestSchema, {
+      invalidCode: "INVALID_INTERACTION",
+    });
+    if (!parsed.ok) return parsed.response;
 
     const repo = getAlumniRepository();
     const alumni = await repo.getPublicAlumniById(parsed.data.alumniId);
@@ -130,14 +82,9 @@ export async function POST(request: Request) {
       { status: 200 }
     );
   } catch {
-    return NextResponse.json(
-      {
-        error: {
-          code: "INTERACTION_SAVE_FAILED",
-          message: "Could not update connection status right now. Try again.",
-        },
-      },
-      { status: 500 }
+    return apiServerError(
+      "INTERACTION_SAVE_FAILED",
+      "Could not update connection status right now. Try again."
     );
   }
 }

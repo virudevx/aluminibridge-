@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiServerError, parseValidatedJson } from "@/lib/api/request";
 import {
   getAlumniRepository,
   recordOutreachEvent,
@@ -10,9 +11,7 @@ import {
   type HandoffChannel,
 } from "@/lib/outreach/handoff";
 import { checkAndConsumeHandoffRateLimit } from "@/lib/outreach/rate-limit";
-import { formatZodErrors, handoffRequestSchema } from "@/lib/validation/schemas";
-
-const MAX_BODY_BYTES = 16_384;
+import { handoffRequestSchema } from "@/lib/validation/schemas";
 
 function hasChannelConsent(
   channel: HandoffChannel,
@@ -49,63 +48,13 @@ function channelLabel(channel: HandoffChannel): string {
 
 export async function POST(request: Request) {
   try {
-    const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request payload exceeds the maximum allowed size.",
-          },
-        },
-        { status: 413 }
-      );
-    }
-
-    const rawText = await request.text();
-    if (rawText.length > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request payload exceeds the maximum allowed size.",
-          },
-        },
-        { status: 413 }
-      );
-    }
-
-    let body: unknown;
-    try {
-      body = rawText ? JSON.parse(rawText) : {};
-    } catch {
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_JSON",
-            message: "Request body must be valid JSON.",
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    const parsed = handoffRequestSchema.safeParse(body);
-    if (!parsed.success) {
-      const formatted = formatZodErrors(parsed.error);
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_MESSAGE",
-            message:
-              formatted.fields.message ??
-              "Your message is empty or contains unfilled fields. Regenerate the draft.",
-            fields: formatted.fields,
-          },
-        },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseValidatedJson(request, handoffRequestSchema, {
+      invalidCode: "INVALID_MESSAGE",
+      overrideInvalidMessage: (fields) =>
+        fields.message ??
+        "Your message is empty or contains unfilled fields. Regenerate the draft.",
+    });
+    if (!parsed.ok) return parsed.response;
 
     const {
       studentProfileId,
@@ -121,7 +70,6 @@ export async function POST(request: Request) {
     const repo = getAlumniRepository();
     const alumnus = await repo.getPrivateAlumnusById(alumniId);
 
-    // 1. Alumnus exists
     if (!alumnus) {
       return NextResponse.json(
         {
@@ -134,7 +82,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Channel consent gate
     if (!hasChannelConsent(channel, alumnus)) {
       recordOutreachEvent({
         studentProfileId,
@@ -156,7 +103,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Capacity gate
     if (alumnus.currentRequests >= alumnus.monthlyCapacity) {
       recordOutreachEvent({
         studentProfileId,
@@ -177,7 +123,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 4. Rate limit gate (10/student/hour, 3/student-alumnus/day)
     const rate = checkAndConsumeHandoffRateLimit(studentProfileId, alumnus.id);
     if (!rate.allowed) {
       recordOutreachEvent({
@@ -199,7 +144,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 5. Message validation & deep-link construction
     let effectiveChannel: HandoffChannel = channel;
     if (channel === "gmail" && emailClient === "mailto") {
       effectiveChannel = "mailto";
@@ -222,8 +166,7 @@ export async function POST(request: Request) {
       result = buildHandoff({
         channel: effectiveChannel,
         message,
-        subject:
-          subject || `Guidance from a fellow ${alumnus.campusName} student`,
+        subject: subject || `Guidance from a fellow ${alumnus.campusName} student`,
         recipient,
         fallbackSearch: {
           name: alumnus.fullName,
@@ -236,8 +179,7 @@ export async function POST(request: Request) {
         const mailtoResult = buildHandoff({
           channel: "mailto",
           message,
-          subject:
-            subject || `Guidance from a fellow ${alumnus.campusName} student`,
+          subject: subject || `Guidance from a fellow ${alumnus.campusName} student`,
           recipient,
         });
         result = {
@@ -263,7 +205,6 @@ export async function POST(request: Request) {
       throw err;
     }
 
-    // 6. Log outreach event (no message content, no private contact value)
     recordOutreachEvent({
       studentProfileId,
       alumniProfileId: alumnus.id,
@@ -272,7 +213,6 @@ export async function POST(request: Request) {
       outcome: "link_generated",
     });
 
-    // 7. Mark saved match as opened_in_channel if tracked
     if (savedMatchId) {
       updateServerMatchTracking({
         studentProfileId,
@@ -296,14 +236,9 @@ export async function POST(request: Request) {
       { status: 200 }
     );
   } catch {
-    return NextResponse.json(
-      {
-        error: {
-          code: "HANDOFF_FAILED",
-          message: "Could not prepare outreach handoff right now. Please try again.",
-        },
-      },
-      { status: 500 }
+    return apiServerError(
+      "HANDOFF_FAILED",
+      "Could not prepare outreach handoff right now. Please try again."
     );
   }
 }

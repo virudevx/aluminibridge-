@@ -32,10 +32,7 @@ function firstName(fullName: string): string {
   return cleaned || "there";
 }
 
-function pickSharedSkills(
-  studentSkills: string[],
-  alumniSkills: string[]
-): string[] {
+function pickSharedSkills(studentSkills: string[], alumniSkills: string[]): string[] {
   const sNorm = normalizeSkillList(studentSkills);
   const aNorm = normalizeSkillList(alumniSkills);
   const aSet = new Set(aNorm.canonical);
@@ -119,20 +116,17 @@ export function renderDeterministicOutreach(input: OutreachTemplateInput): strin
   const dept = student.department.trim() || alumni.department;
   const gradYear = student.graduationYear || 2027;
   const targetRole =
-    student.targetRoles.find((r) => r.trim().length > 0)?.trim() ||
-    alumni.jobTitle;
+    student.targetRoles.find((r) => r.trim().length > 0)?.trim() || alumni.jobTitle;
 
   const shared = pickSharedSkills(student.skills, alumni.skills);
   const primarySkill =
-    shared[0] ??
-    student.skills.find((s) => s.trim().length > 0)?.trim() ??
-    dept;
+    shared[0] ?? student.skills.find((s) => s.trim().length > 0)?.trim() ?? dept;
   const skillsPhrase =
     shared.length >= 2
       ? `${shared[0]} and ${shared[1]}`
       : shared.length === 1
-      ? shared[0]
-      : `${dept} coursework`;
+        ? shared[0]
+        : `${dept} coursework`;
 
   const specificQuestion = buildSpecificQuestion(objective, alumni, targetRole);
   const shortObjective = buildObjectiveShortPhrase(objective);
@@ -163,11 +157,10 @@ export function renderDeterministicOutreach(input: OutreachTemplateInput): strin
       tone === "formal"
         ? `Subject: Career guidance request from a fellow ${campus} student`
         : tone === "concise"
-        ? `Subject: Quick question from a ${campus} ${dept} student`
-        : `Subject: Guidance from a fellow ${campus} student`;
+          ? `Subject: Quick question from a ${campus} ${dept} student`
+          : `Subject: Guidance from a fellow ${campus} student`;
 
-    const greeting =
-      tone === "friendly" ? `Hi ${alumniFirst},` : `Hello ${alumniFirst},`;
+    const greeting = tone === "friendly" ? `Hi ${alumniFirst},` : `Hello ${alumniFirst},`;
 
     const opening =
       tone === "concise"

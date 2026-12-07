@@ -13,11 +13,7 @@ export const metadata: Metadata = {
     "Inspect score breakdown, shared-context graph paths, and responsible outreach guidance.",
 };
 
-async function MatchDetailLoader({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function MatchDetailLoader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const repo = getAlumniRepository();
   const alumni = await repo.getPublicAlumniById(id);
@@ -33,7 +29,9 @@ export default function MatchDetailPage(props: PageProps<"/matches/[id]">) {
   return (
     <PageShell className="space-y-6">
       <DemoNotice />
-      <Suspense fallback={<LoadingState label="Loading alumni match details..." cards={2} />}>
+      <Suspense
+        fallback={<LoadingState label="Loading alumni match details..." cards={2} />}
+      >
         <MatchDetailLoader params={props.params} />
       </Suspense>
     </PageShell>

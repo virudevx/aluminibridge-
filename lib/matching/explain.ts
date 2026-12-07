@@ -1,7 +1,4 @@
-import {
-  OBJECTIVE_LABELS,
-  type PublicAlumniProfile,
-} from "@/lib/types/domain";
+import { OBJECTIVE_LABELS, type PublicAlumniProfile } from "@/lib/types/domain";
 import type {
   ComponentEvaluation,
   MatchingStudentInput,
@@ -134,8 +131,8 @@ export function buildSharedGraphPaths(
         evaluation.matchedRoleLevel === "exact"
           ? `Exact target role (+${breakdown.role} pts)`
           : evaluation.matchedRoleLevel === "same_family"
-          ? `Same role family (+${breakdown.role} pts)`
-          : `Related role family (+${breakdown.role} pts)`,
+            ? `Same role family (+${breakdown.role} pts)`
+            : `Related role family (+${breakdown.role} pts)`,
       weightContribution: breakdown.role,
       isStrongest: false,
     });
@@ -197,6 +194,7 @@ export function buildSharedGraphPaths(
 
   return paths.map((path) => ({
     ...path,
-    isStrongest: maxWeight > 0 && path.weightContribution >= Math.max(10, maxWeight * 0.7),
+    isStrongest:
+      maxWeight > 0 && path.weightContribution >= Math.max(10, maxWeight * 0.7),
   }));
 }

@@ -1,70 +1,24 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import {
+  apiServerError,
+  enforceApiRateLimit,
+  parseValidatedJson,
+} from "@/lib/api/request";
 import { recordPendingAlumniJoin } from "@/lib/data/repository";
 import type { AlumniJoinSubmission } from "@/lib/types/domain";
-import { alumniJoinSchema, formatZodErrors } from "@/lib/validation/schemas";
-
-const MAX_BODY_BYTES = 16_384;
+import { alumniJoinSchema } from "@/lib/validation/schemas";
 
 export async function POST(request: Request) {
   try {
-    const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request payload exceeds the maximum allowed size.",
-          },
-        },
-        { status: 413 }
-      );
-    }
+    const rateLimited = enforceApiRateLimit(request, "alumni-join", 20);
+    if (rateLimited) return rateLimited;
 
-    const rawText = await request.text();
-    if (rawText.length > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "PAYLOAD_TOO_LARGE",
-            message: "Request payload exceeds the maximum allowed size.",
-          },
-        },
-        { status: 413 }
-      );
-    }
+    const parsed = await parseValidatedJson(request, alumniJoinSchema, {
+      invalidCode: "INVALID_ALUMNI_SUBMISSION",
+    });
+    if (!parsed.ok) return parsed.response;
 
-    let body: unknown;
-    try {
-      body = rawText ? JSON.parse(rawText) : {};
-    } catch {
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_JSON",
-            message: "Request body must be valid JSON.",
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    const parsed = alumniJoinSchema.safeParse(body);
-    if (!parsed.success) {
-      const formatted = formatZodErrors(parsed.error);
-      return NextResponse.json(
-        {
-          error: {
-            code: "INVALID_ALUMNI_SUBMISSION",
-            message: formatted.message,
-            fields: formatted.fields,
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    // Explicitly omit private fields (`email`, `preferredContactMethod`, `whatsappNumber`, `linkedinUrl`)
     const publicSubmission: AlumniJoinSubmission = {
       id: `pending-alumni-${crypto.randomUUID().slice(0, 8)}`,
       fullName: parsed.data.fullName,
@@ -101,14 +55,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch {
-    return NextResponse.json(
-      {
-        error: {
-          code: "ALUMNI_JOIN_FAILED",
-          message: "Could not submit your alumni opt-in right now. Please try again.",
-        },
-      },
-      { status: 500 }
+    return apiServerError(
+      "ALUMNI_JOIN_FAILED",
+      "Could not submit your alumni opt-in right now. Please try again."
     );
   }
 }

@@ -26,21 +26,13 @@ export function checkAndConsumeHandoffRateLimit(
   const cleanStudent = studentId.trim() || "demo-student";
   const pairKey = `${cleanStudent}::${alumniId.trim()}`;
 
-  const recentHour = pruneWindow(
-    hourlyBuckets.get(cleanStudent) ?? [],
-    HOUR_MS,
-    now
-  );
+  const recentHour = pruneWindow(hourlyBuckets.get(cleanStudent) ?? [], HOUR_MS, now);
   if (recentHour.length >= HANDOFF_RATE_LIMITS.maxPerStudentPerHour) {
     hourlyBuckets.set(cleanStudent, recentHour);
     return { allowed: false, reason: "hourly" };
   }
 
-  const recentPairDay = pruneWindow(
-    dailyPairBuckets.get(pairKey) ?? [],
-    DAY_MS,
-    now
-  );
+  const recentPairDay = pruneWindow(dailyPairBuckets.get(pairKey) ?? [], DAY_MS, now);
   if (recentPairDay.length >= HANDOFF_RATE_LIMITS.maxPerStudentAlumniPerDay) {
     dailyPairBuckets.set(pairKey, recentPairDay);
     return { allowed: false, reason: "daily_pair" };

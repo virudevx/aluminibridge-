@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  isValidLinkedInProfileUrl,
-  normalisePhone,
-} from "@/lib/outreach/handoff";
+import { isValidLinkedInProfileUrl, normalisePhone } from "@/lib/outreach/handoff";
 import { collapseSpaces } from "@/lib/utils";
 
 export const VALIDATION_LIMITS = {
@@ -60,18 +57,9 @@ export const savedStatusValues = [
   "closed",
 ] as const;
 
-export const preferredHandoffChannelValues = [
-  "whatsapp",
-  "email",
-  "linkedin",
-] as const;
+export const preferredHandoffChannelValues = ["whatsapp", "email", "linkedin"] as const;
 
-export const handoffChannelValues = [
-  "whatsapp",
-  "gmail",
-  "mailto",
-  "linkedin",
-] as const;
+export const handoffChannelValues = ["whatsapp", "gmail", "mailto", "linkedin"] as const;
 
 export const outreachChannelValues = ["email", "network_note", "whatsapp"] as const;
 export const outreachToneValues = ["concise", "friendly", "formal"] as const;
@@ -187,10 +175,7 @@ export const studentPreferencesSchema = z
       .pipe(
         z
           .string()
-          .max(
-            VALIDATION_LIMITS.bioMax,
-            "Introduction must be 500 characters or fewer."
-          )
+          .max(VALIDATION_LIMITS.bioMax, "Introduction must be 500 characters or fewer.")
       )
       .default(""),
     portfolioUrl: httpUrlSchema.optional().default(""),
@@ -320,90 +305,99 @@ export const handoffRequestSchema = z.object({
   demoTestPhone: z.string().trim().max(30).optional(),
 });
 
-export const alumniJoinSchema = z.object({
-  fullName: fullNameSchema,
-  email: z
-    .string()
-    .trim()
-    .email("Enter a valid contact email (kept private).")
-    .max(120),
-  campusName: z
-    .string()
-    .transform((v) => collapseSpaces(v))
-    .pipe(z.string().min(2, "Campus name is required.").max(80))
-    .default("Sahyadri Institute of Technology (Demo Campus)"),
-  graduationYear: graduationYearSchema,
-  department: z
-    .string()
-    .transform((v) => collapseSpaces(v))
-    .pipe(z.string().min(2, "Department is required.").max(80)),
-  company: z
-    .string()
-    .transform((v) => collapseSpaces(v))
-    .pipe(z.string().min(2, "Current company is required.").max(80)),
-  jobTitle: z
-    .string()
-    .transform((v) => collapseSpaces(v))
-    .pipe(z.string().min(2, "Current role is required.").max(80)),
-  city: z
-    .string()
-    .transform((v) => collapseSpaces(v))
-    .pipe(z.string().min(2, "City is required.").max(60)),
-  isRemoteOpen: z.boolean().default(false),
-  skills: uniqueCleanList(VALIDATION_LIMITS.skillsMax, "skills").refine(
-    (items) => items.length >= 1,
-    { message: "Add at least one skill." }
-  ),
-  helpTopics: z
-    .array(z.enum(studentObjectiveValues))
-    .min(1, "Select at least one help topic.")
-    .max(6),
-  monthlyCapacity: z.coerce
-    .number()
-    .int("Monthly capacity must be a whole number.")
-    .min(VALIDATION_LIMITS.capacityMin, "Capacity cannot be negative.")
-    .max(VALIDATION_LIMITS.capacityMax, "Monthly capacity cannot exceed 50."),
-  preferredContactMethod: z
-    .string()
-    .transform((v) => collapseSpaces(v))
-    .pipe(z.string().min(2, "Preferred contact method is required.").max(80)),
-  whatsappConsent: z.boolean().optional().default(false),
-  whatsappNumber: z.string().trim().max(30).optional().default(""),
-  emailConsent: z.boolean().optional().default(false),
-  linkedinConsent: z.boolean().optional().default(false),
-  linkedinUrl: z.string().trim().max(240).optional().default(""),
-  preferredChannel: z.enum(preferredHandoffChannelValues).nullable().optional().default(null),
-  isAvailable: z.boolean().default(true),
-  visibilityConsent: z.literal(true, {
-    error: "Explicit profile visibility consent is required.",
-  }),
-  bio: z
-    .string()
-    .transform((v) => collapseSpaces(v))
-    .pipe(z.string().max(VALIDATION_LIMITS.bioMax, "Bio must be 500 characters or fewer."))
-    .optional()
-    .default(""),
-  portfolioUrl: httpUrlSchema.optional().default(""),
-}).superRefine((data, ctx) => {
-  if (data.whatsappConsent && data.whatsappNumber.trim()) {
-    if (!normalisePhone(data.whatsappNumber)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["whatsappNumber"],
-        message: "Enter a valid phone number (8–15 digits, e.g., +91 98765 43210).",
-      });
+export const alumniJoinSchema = z
+  .object({
+    fullName: fullNameSchema,
+    email: z
+      .string()
+      .trim()
+      .email("Enter a valid contact email (kept private).")
+      .max(120),
+    campusName: z
+      .string()
+      .transform((v) => collapseSpaces(v))
+      .pipe(z.string().min(2, "Campus name is required.").max(80))
+      .default("Sahyadri Institute of Technology (Demo Campus)"),
+    graduationYear: graduationYearSchema,
+    department: z
+      .string()
+      .transform((v) => collapseSpaces(v))
+      .pipe(z.string().min(2, "Department is required.").max(80)),
+    company: z
+      .string()
+      .transform((v) => collapseSpaces(v))
+      .pipe(z.string().min(2, "Current company is required.").max(80)),
+    jobTitle: z
+      .string()
+      .transform((v) => collapseSpaces(v))
+      .pipe(z.string().min(2, "Current role is required.").max(80)),
+    city: z
+      .string()
+      .transform((v) => collapseSpaces(v))
+      .pipe(z.string().min(2, "City is required.").max(60)),
+    isRemoteOpen: z.boolean().default(false),
+    skills: uniqueCleanList(VALIDATION_LIMITS.skillsMax, "skills").refine(
+      (items) => items.length >= 1,
+      { message: "Add at least one skill." }
+    ),
+    helpTopics: z
+      .array(z.enum(studentObjectiveValues))
+      .min(1, "Select at least one help topic.")
+      .max(6),
+    monthlyCapacity: z.coerce
+      .number()
+      .int("Monthly capacity must be a whole number.")
+      .min(VALIDATION_LIMITS.capacityMin, "Capacity cannot be negative.")
+      .max(VALIDATION_LIMITS.capacityMax, "Monthly capacity cannot exceed 50."),
+    preferredContactMethod: z
+      .string()
+      .transform((v) => collapseSpaces(v))
+      .pipe(z.string().min(2, "Preferred contact method is required.").max(80)),
+    whatsappConsent: z.boolean().optional().default(false),
+    whatsappNumber: z.string().trim().max(30).optional().default(""),
+    emailConsent: z.boolean().optional().default(false),
+    linkedinConsent: z.boolean().optional().default(false),
+    linkedinUrl: z.string().trim().max(240).optional().default(""),
+    preferredChannel: z
+      .enum(preferredHandoffChannelValues)
+      .nullable()
+      .optional()
+      .default(null),
+    isAvailable: z.boolean().default(true),
+    visibilityConsent: z.literal(true, {
+      error: "Explicit profile visibility consent is required.",
+    }),
+    bio: z
+      .string()
+      .transform((v) => collapseSpaces(v))
+      .pipe(
+        z.string().max(VALIDATION_LIMITS.bioMax, "Bio must be 500 characters or fewer.")
+      )
+      .optional()
+      .default(""),
+    portfolioUrl: httpUrlSchema.optional().default(""),
+  })
+  .superRefine((data, ctx) => {
+    if (data.whatsappConsent && data.whatsappNumber.trim()) {
+      if (!normalisePhone(data.whatsappNumber)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["whatsappNumber"],
+          message: "Enter a valid phone number (8–15 digits, e.g., +91 98765 43210).",
+        });
+      }
     }
-  }
-  if (data.linkedinConsent && data.linkedinUrl.trim()) {
-    if (!isValidLinkedInProfileUrl(data.linkedinUrl)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["linkedinUrl"],
-        message: "Enter a valid profile URL starting with https://www.linkedin.com/in/.",
-      });
+    if (data.linkedinConsent && data.linkedinUrl.trim()) {
+      if (!isValidLinkedInProfileUrl(data.linkedinUrl)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["linkedinUrl"],
+          message:
+            "Enter a valid profile URL starting with https://www.linkedin.com/in/.",
+        });
+      }
     }
-  }
-});
+  });
 
 export function formatZodErrors(error: z.ZodError): {
   message: string;

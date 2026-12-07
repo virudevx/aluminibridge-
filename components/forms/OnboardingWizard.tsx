@@ -2,13 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  RotateCcw,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, RotateCcw, Sparkles } from "lucide-react";
 import {
   DEMO_STUDENT_PREFERENCES,
   SUGGESTED_CITIES,
@@ -128,7 +122,9 @@ export function OnboardingWizard() {
   if (!isHydrated) {
     return <LoadingState label="Loading onboarding form..." cards={2} />;
   }
-  return <OnboardingWizardInner key={demoParam ? "demo" : "custom"} demoParam={demoParam} />;
+  return (
+    <OnboardingWizardInner key={demoParam ? "demo" : "custom"} demoParam={demoParam} />
+  );
 }
 
 function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
@@ -189,9 +185,7 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
     setForm(demo);
     setFieldErrors({});
     setSubmitError(null);
-    setToastMessage(
-      `Loaded demo profile for ${DEMO_STUDENT_PREFERENCES.fullName}.`
-    );
+    setToastMessage(`Loaded demo profile for ${DEMO_STUDENT_PREFERENCES.fullName}.`);
   };
 
   const handleReset = () => {
@@ -214,7 +208,13 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
       });
       if (!partial.success) {
         const formatted = formatZodErrors(partial.error);
-        for (const key of ["fullName", "email", "campusName", "department", "graduationYear"]) {
+        for (const key of [
+          "fullName",
+          "email",
+          "campusName",
+          "department",
+          "graduationYear",
+        ]) {
           if (formatted.fields[key]) {
             errors[key] = formatted.fields[key];
           }
@@ -321,9 +321,7 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
         router.push("/matches");
       });
     } catch {
-      setSubmitError(
-        "We could not save your preferences right now. Please try again."
-      );
+      setSubmitError("We could not save your preferences right now. Please try again.");
     }
   };
 
@@ -335,8 +333,8 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
             Student Matching Profile
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Share your career context so AlumniBridge can rank relevant, opted-in alumni and
-            explain every recommendation.
+            Share your career context so AlumniBridge can rank relevant, opted-in alumni
+            and explain every recommendation.
           </p>
         </div>
 
@@ -377,7 +375,10 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
             />
           </div>
 
-          <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="Onboarding steps">
+          <ol
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+            aria-label="Onboarding steps"
+          >
             {STEPS.map((item, idx) => {
               const isActive = idx === step;
               const isCompleted = idx < step;
@@ -392,8 +393,8 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
                       isActive
                         ? "border-[#2563EB] bg-blue-50 text-[#1D4ED8]"
                         : isCompleted
-                        ? "border-teal-200 bg-teal-50/70 text-[#0F766E]"
-                        : "border-slate-200 bg-white text-[#475569] hover:bg-slate-50"
+                          ? "border-teal-200 bg-teal-50/70 text-[#0F766E]"
+                          : "border-slate-200 bg-white text-[#475569] hover:bg-slate-50"
                     )}
                   >
                     <span
@@ -402,11 +403,15 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
                         isActive
                           ? "bg-[#2563EB] text-white"
                           : isCompleted
-                          ? "bg-[#0D9488] text-white"
-                          : "bg-slate-200 text-slate-700"
+                            ? "bg-[#0D9488] text-white"
+                            : "bg-slate-200 text-slate-700"
                       )}
                     >
-                      {isCompleted ? <Check className="h-3 w-3" aria-hidden="true" /> : idx + 1}
+                      {isCompleted ? (
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        idx + 1
+                      )}
                     </span>
                     <span className="truncate">{item.shortLabel}</span>
                   </button>
@@ -622,9 +627,7 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
                           <p className="text-sm font-semibold text-[#111827]">
                             {option.title}
                           </p>
-                          <p className="text-xs text-[#475569]">
-                            {option.description}
-                          </p>
+                          <p className="text-xs text-[#475569]">{option.description}</p>
                         </div>
                       </label>
                     );
@@ -679,8 +682,8 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
               ) : (
                 <Alert variant="success" title="Profile complete (100%)">
                   <p>
-                    Your academic background, skills, targets, locations, and objective are ready
-                    for deterministic matching.
+                    Your academic background, skills, targets, locations, and objective
+                    are ready for deterministic matching.
                   </p>
                 </Alert>
               )}
@@ -796,11 +799,7 @@ function OnboardingWizardInner({ demoParam }: { demoParam: boolean }) {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             ) : (
-              <Button
-                variant="primary"
-                onClick={handleSubmit}
-                isLoading={isPending}
-              >
+              <Button variant="primary" onClick={handleSubmit} isLoading={isPending}>
                 Find My Alumni Matches
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>

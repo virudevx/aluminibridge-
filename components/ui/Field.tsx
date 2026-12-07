@@ -28,10 +28,7 @@ export function FieldWrapper({
 }: FieldWrapperProps) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label
-        htmlFor={id}
-        className="block text-sm font-medium text-[#111827]"
-      >
+      <label htmlFor={id} className="block text-sm font-medium text-[#111827]">
         {label}
         {required ? (
           <span className="ml-1 text-[#B91C1C]" aria-hidden="true">
@@ -46,11 +43,7 @@ export function FieldWrapper({
       ) : null}
       {children}
       {error ? (
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="text-xs font-medium text-[#B91C1C]"
-        >
+        <p id={`${id}-error`} role="alert" className="text-xs font-medium text-[#B91C1C]">
           {error}
         </p>
       ) : null}

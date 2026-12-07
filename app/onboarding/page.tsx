@@ -15,7 +15,9 @@ export default function OnboardingPage() {
   return (
     <PageShell className="space-y-6">
       <DemoNotice />
-      <Suspense fallback={<LoadingState label="Loading onboarding wizard..." cards={2} />}>
+      <Suspense
+        fallback={<LoadingState label="Loading onboarding wizard..." cards={2} />}
+      >
         <OnboardingWizard />
       </Suspense>
     </PageShell>

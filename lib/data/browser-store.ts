@@ -132,8 +132,7 @@ export function upsertSavedMatch(input: {
     studentProfileId: "demo-student",
     ...input,
     lastChannel: input.lastChannel ?? null,
-    contactedAt:
-      input.contactedAt ?? (input.status === "contacted" ? now : null),
+    contactedAt: input.contactedAt ?? (input.status === "contacted" ? now : null),
     createdAt: now,
     updatedAt: now,
   };
@@ -159,7 +158,7 @@ export function updateSavedMatchStatus(
     contactedAt:
       status === "contacted" && !existing.contactedAt
         ? now
-        : existing.contactedAt ?? null,
+        : (existing.contactedAt ?? null),
     updatedAt: now,
   };
   const next = [...existingList];
@@ -202,9 +201,7 @@ export function listAlumniJoinSubmissions(): AlumniJoinSubmission[] {
   return safeReadJson<AlumniJoinSubmission[]>(KEYS.alumniJoin, []);
 }
 
-export function saveAlumniJoinSubmission(
-  submission: AlumniJoinSubmission
-): boolean {
+export function saveAlumniJoinSubmission(submission: AlumniJoinSubmission): boolean {
   const list = listAlumniJoinSubmissions();
   return safeWriteJson(KEYS.alumniJoin, [submission, ...list]);
 }

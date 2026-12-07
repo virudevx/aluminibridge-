@@ -17,11 +17,7 @@ type BaseDemoAlumnus = Omit<
 >;
 
 const NO_CONSENT_IDS = new Set(["demo-alumni-22", "demo-alumni-23"]);
-const PREFERRED_CYCLE: PreferredHandoffChannel[] = [
-  "email",
-  "whatsapp",
-  "linkedin",
-];
+const PREFERRED_CYCLE: PreferredHandoffChannel[] = ["email", "whatsapp", "linkedin"];
 
 /**
  * Fictional demonstration alumni records (28 entries).
@@ -44,8 +40,21 @@ const RAW_DEMO_ALUMNI: BaseDemoAlumnus[] = [
     company: "Microsoft India",
     jobTitle: "Frontend Engineer",
     roleFamily: "frontend",
-    skills: ["React", "TypeScript", "JavaScript", "SQL", "Git", "Tailwind CSS", "System Design"],
-    helpTopics: ["interview_preparation", "understand_role", "resume_feedback", "company_culture"],
+    skills: [
+      "React",
+      "TypeScript",
+      "JavaScript",
+      "SQL",
+      "Git",
+      "Tailwind CSS",
+      "System Design",
+    ],
+    helpTopics: [
+      "interview_preparation",
+      "understand_role",
+      "resume_feedback",
+      "company_culture",
+    ],
     industries: ["Developer Tools", "Enterprise Software"],
     isOptedIn: true,
     isAvailable: true,
@@ -774,9 +783,7 @@ export const DEMO_ALUMNI: AlumniProfile[] = RAW_DEMO_ALUMNI.map((item, idx) => {
     emailConsent: !noConsent,
     linkedinUrl: null,
     linkedinConsent: !noConsent,
-    preferredChannel: noConsent
-      ? null
-      : PREFERRED_CYCLE[idx % PREFERRED_CYCLE.length],
+    preferredChannel: noConsent ? null : PREFERRED_CYCLE[idx % PREFERRED_CYCLE.length],
   };
 });
 

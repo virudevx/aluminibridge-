@@ -9,6 +9,12 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
+    coverage: {
+      provider: "v8",
+      include: ["lib/**/*.ts", "app/api/**/*.ts", "components/**/*.tsx"],
+      exclude: ["lib/supabase/**"],
+      reporter: ["text-summary", "json-summary"],
+    },
   },
 });

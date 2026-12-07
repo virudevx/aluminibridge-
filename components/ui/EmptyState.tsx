@@ -18,9 +18,7 @@ export function EmptyState({
         {icon ?? <Compass className="h-6 w-6" aria-hidden="true" />}
       </div>
       <h2 className="text-lg font-semibold text-[#111827]">{title}</h2>
-      <p className="mx-auto mt-1.5 max-w-md text-sm text-[#475569]">
-        {description}
-      </p>
+      <p className="mx-auto mt-1.5 max-w-md text-sm text-[#475569]">{description}</p>
       {action ? (
         <div className="mt-5 flex flex-wrap justify-center gap-3">{action}</div>
       ) : null}

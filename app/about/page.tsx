@@ -22,8 +22,9 @@ export default function AboutPage() {
           Matching Method &amp; Privacy Safeguards
         </h1>
         <p className="max-w-3xl text-sm text-[#475569]">
-          AlumniBridge replaces opaque directory searches with a transparent, consent-first
-          matching engine that explains every score and protects alumni from cold mass outreach.
+          AlumniBridge replaces opaque directory searches with a transparent,
+          consent-first matching engine that explains every score and protects alumni from
+          cold mass outreach.
         </p>
       </div>
 
@@ -34,7 +35,8 @@ export default function AboutPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm text-[#475569]">
             <p>
-              Each eligible alumnus is scored from 0 to 100 across five transparent components:
+              Each eligible alumnus is scored from 0 to 100 across five transparent
+              components:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-[#111827]">
               <li>
@@ -43,20 +45,21 @@ export default function AboutPage() {
                 <em>Tata Consultancy Services</em>).
               </li>
               <li>
-                <strong>Role relevance:</strong> exact title (1.0), same role family (0.8), or
-                related role family (0.5).
+                <strong>Role relevance:</strong> exact title (1.0), same role family
+                (0.8), or related role family (0.5).
               </li>
               <li>
-                <strong>Skill overlap:</strong> normalised Jaccard similarity with alias mapping
-                (e.g., <em>React.js</em> → <em>React</em>, <em>JS</em> → <em>JavaScript</em>).
+                <strong>Skill overlap:</strong> normalised Jaccard similarity with alias
+                mapping (e.g., <em>React.js</em> → <em>React</em>, <em>JS</em> →{" "}
+                <em>JavaScript</em>).
               </li>
               <li>
-                <strong>City / remote preference:</strong> exact city, remote match, or broad
-                region proximity.
+                <strong>City / remote preference:</strong> exact city, remote match, or
+                broad region proximity.
               </li>
               <li>
-                <strong>Affinity &amp; help topics:</strong> department, graduation window,
-                requested objective match, and campus context.
+                <strong>Affinity &amp; help topics:</strong> department, graduation
+                window, requested objective match, and campus context.
               </li>
             </ul>
           </CardContent>
@@ -74,9 +77,10 @@ export default function AboutPage() {
               <li>Have reached their monthly student request capacity</li>
             </ul>
             <p className="pt-1">
-              AlumniBridge <strong>never</strong> scores or filters by religion, caste, gender,
-              ethnicity, disability, or political views. Only career-relevant, consented fields are
-              evaluated, and private emails or contact methods are never returned in public views.
+              AlumniBridge <strong>never</strong> scores or filters by religion, caste,
+              gender, ethnicity, disability, or political views. Only career-relevant,
+              consented fields are evaluated, and private emails or contact methods are
+              never returned in public views.
             </p>
           </CardContent>
         </Card>
@@ -90,12 +94,24 @@ export default function AboutPage() {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 text-xs font-semibold text-[#475569]">
               <tr>
-                <th scope="col" className="py-2 pr-4">Preset</th>
-                <th scope="col" className="py-2 pr-4">Company</th>
-                <th scope="col" className="py-2 pr-4">Role</th>
-                <th scope="col" className="py-2 pr-4">Skills</th>
-                <th scope="col" className="py-2 pr-4">Location</th>
-                <th scope="col" className="py-2">Affinity</th>
+                <th scope="col" className="py-2 pr-4">
+                  Preset
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Company
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Role
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Skills
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Location
+                </th>
+                <th scope="col" className="py-2">
+                  Affinity
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

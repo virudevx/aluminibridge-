@@ -9,9 +9,9 @@ export function SiteFooter() {
             AlumniBridge — Explainable Campus Career-Introduction Network
           </p>
           <p>
-            All profiles shown in Demo Mode are fictional and are used only to
-            demonstrate the application workflow. Private alumni contact details
-            are never displayed publicly.
+            All profiles shown in Demo Mode are fictional and are used only to demonstrate
+            the application workflow. Private alumni contact details are never displayed
+            publicly.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-4 shrink-0">

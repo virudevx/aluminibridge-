@@ -12,7 +12,7 @@ import {
   ThumbsDown,
   ThumbsUp,
 } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import {
   OBJECTIVE_LABELS,
   type RankedMatch,
@@ -25,7 +25,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/Card";
 import { SkillChip } from "@/components/ui/SkillChip";
 import { ScoreBreakdownPanel } from "@/components/matches/ScoreBreakdownPanel";
 
-export function MatchCard({
+export const MatchCard = memo(function MatchCard({
   match,
   rank,
   weights,
@@ -46,8 +46,7 @@ export function MatchCard({
   const { alumni } = match;
   const remainingSlots = Math.max(0, alumni.monthlyCapacity - alumni.currentRequests);
 
-  const scoreTone =
-    match.score >= 75 ? "teal" : match.score >= 45 ? "blue" : "warning";
+  const scoreTone = match.score >= 75 ? "teal" : match.score >= 45 ? "blue" : "warning";
 
   return (
     <Card className="transition-shadow hover:shadow-sm">
@@ -59,9 +58,7 @@ export function MatchCard({
             </div>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-[#475569]">
-                  #{rank}
-                </span>
+                <span className="text-xs font-semibold text-[#475569]">#{rank}</span>
                 <h2 className="text-lg font-semibold text-[#111827]">
                   {alumni.fullName}
                 </h2>
@@ -109,8 +106,8 @@ export function MatchCard({
                   {match.score >= 75
                     ? "Strong match"
                     : match.score >= 45
-                    ? "Relevant match"
-                    : "Closest match"}
+                      ? "Relevant match"
+                      : "Closest match"}
                 </Badge>
               </div>
             </div>
@@ -153,9 +150,7 @@ export function MatchCard({
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold text-[#475569]">
-              Available help topics
-            </p>
+            <p className="text-xs font-semibold text-[#475569]">Available help topics</p>
             <div className="flex flex-wrap gap-1.5">
               {alumni.helpTopics.map((topic) => (
                 <Badge key={topic} tone="blue">
@@ -266,4 +261,4 @@ export function MatchCard({
       </CardFooter>
     </Card>
   );
-}
+});

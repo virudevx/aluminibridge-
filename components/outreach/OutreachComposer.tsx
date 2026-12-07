@@ -1,28 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
   BookmarkCheck,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Copy,
-  ExternalLink,
-  Mail,
-  MessageCircle,
   RefreshCw,
   Send,
   ShieldAlert,
-  X,
 } from "lucide-react";
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
-import {
-  getSavedMatchByAlumniId,
-  upsertSavedMatch,
-} from "@/lib/data/browser-store";
+import { getSavedMatchByAlumniId, upsertSavedMatch } from "@/lib/data/browser-store";
 import {
   useIsHydrated,
   useSavedMatches,
@@ -53,14 +46,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
-import {
-  FieldWrapper,
-  SelectInput,
-  TextArea,
-  TextInput,
-} from "@/components/ui/Field";
+import { FieldWrapper, SelectInput, TextArea } from "@/components/ui/Field";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { Toast } from "@/components/ui/Toast";
+import {
+  SendViaPanel,
+  preferredLabel,
+  type HandoffBannerState,
+} from "@/components/outreach/SendViaPanel";
+
+const ManualCopyModal = dynamic(
+  () =>
+    import("@/components/outreach/ManualCopyModal").then((mod) => mod.ManualCopyModal),
+  { ssr: false }
+);
 
 const CHANNEL_OPTIONS: Array<{ value: OutreachChannel; label: string }> = [
   { value: "email", label: "Email (Subject + body)" },
@@ -87,13 +86,6 @@ const PRE_SEND_CHECKLIST = [
   { id: "ref", label: "No abrupt referral demand?" },
   { id: "ctx", label: "Shared campus or skill context mentioned?" },
 ] as const;
-
-interface HandoffBannerState {
-  instruction: string;
-  warnings: string[];
-  effectiveChannel: HandoffChannel;
-  awaitingConfirmation: boolean;
-}
 
 function mapPreferenceObjectiveToPurpose(
   obj: StudentPreferences["objective"]
@@ -129,19 +121,6 @@ function extractSubjectAndBody(
   return { subject: fallbackSubject, body: raw };
 }
 
-function preferredLabel(channel: PublicAlumniProfile["preferredChannel"]): string {
-  switch (channel) {
-    case "whatsapp":
-      return "WhatsApp";
-    case "email":
-      return "email";
-    case "linkedin":
-      return "LinkedIn";
-    default:
-      return "";
-  }
-}
-
 export function OutreachComposer({ alumni }: { alumni: PublicAlumniProfile }) {
   const isHydrated = useIsHydrated();
   if (!isHydrated) {
@@ -153,43 +132,27 @@ export function OutreachComposer({ alumni }: { alumni: PublicAlumniProfile }) {
 function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
   const savedMatches = useSavedMatches();
   const storedPreferences = useStoredStudentPreferences();
-  const preferences: StudentPreferences =
-    storedPreferences ?? DEMO_STUDENT_PREFERENCES;
+  const preferences: StudentPreferences = storedPreferences ?? DEMO_STUDENT_PREFERENCES;
   const existingSaved = getSavedMatchByAlumniId(alumni.id);
 
   const [channel, setChannel] = useState<OutreachChannel>(
     existingSaved?.draftChannel ?? "email"
   );
   const [linkedInVariant, setLinkedInVariant] = useState<"note" | "dm">("note");
-  const [tone, setTone] = useState<OutreachTone>(
-    existingSaved?.draftTone ?? "friendly"
-  );
+  const [tone, setTone] = useState<OutreachTone>(existingSaved?.draftTone ?? "friendly");
   const [purpose, setPurpose] = useState<OutreachPurpose>(() =>
     mapPreferenceObjectiveToPurpose(preferences.objective)
   );
-  const [content, setContent] = useState<string>(
-    existingSaved?.draftContent ?? ""
-  );
-  const [generationMethod, setGenerationMethod] = useState<"template" | "ai">(
-    "template"
-  );
+  const [content, setContent] = useState<string>(existingSaved?.draftContent ?? "");
+  const [generationMethod, setGenerationMethod] = useState<"template" | "ai">("template");
   const [matchSnapshot, setMatchSnapshot] = useState<RankedMatch | null>(null);
-  const [isGenerating, setIsGenerating] = useState<boolean>(
-    !existingSaved?.draftContent
-  );
+  const [isGenerating, setIsGenerating] = useState<boolean>(!existingSaved?.draftContent);
   const [isHandingOff, setIsHandingOff] = useState<HandoffChannel | null>(null);
-  const [handoffBanner, setHandoffBanner] = useState<HandoffBannerState | null>(
-    null
-  );
+  const [handoffBanner, setHandoffBanner] = useState<HandoffBannerState | null>(null);
   const [demoTestPhone, setDemoTestPhone] = useState("");
   const [showChecklist, setShowChecklist] = useState(false);
-  const [checklistState, setChecklistState] = useState<Record<string, boolean>>(
-    {}
-  );
-  const [clipboardModalText, setClipboardModalText] = useState<string | null>(
-    null
-  );
-  const clipboardTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [checklistState, setChecklistState] = useState<Record<string, boolean>>({});
+  const [clipboardModalText, setClipboardModalText] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -237,9 +200,7 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
 
       const payload = await res.json();
       if (!res.ok) {
-        setErrorMessage(
-          payload?.error?.message ?? "Unable to generate draft right now."
-        );
+        setErrorMessage(payload?.error?.message ?? "Unable to generate draft right now.");
         return;
       }
 
@@ -277,8 +238,7 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
         });
         if (matchRes.ok && active) {
           const matchData = (await matchRes.json()) as MatchResponse;
-          const found =
-            matchData.matches.find((m) => m.alumniId === alumni.id) ?? null;
+          const found = matchData.matches.find((m) => m.alumniId === alumni.id) ?? null;
           setMatchSnapshot(found);
         }
 
@@ -363,8 +323,7 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
         affinity: 0,
       };
     const reasons = matchSnapshot?.reasons ?? existingSaved?.reasons ?? [];
-    const sharedSkills =
-      matchSnapshot?.sharedSkills ?? existingSaved?.sharedSkills ?? [];
+    const sharedSkills = matchSnapshot?.sharedSkills ?? existingSaved?.sharedSkills ?? [];
 
     const saved = upsertSavedMatch({
       alumniId: alumni.id,
@@ -437,15 +396,12 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
 
     // Open blank window synchronously before async network call so popup blockers stay quiet
     const shouldOpenTab = targetChannel !== "mailto";
-    const popup = shouldOpenTab
-      ? window.open("", "_blank", "noopener,noreferrer")
-      : null;
+    const popup = shouldOpenTab ? window.open("", "_blank", "noopener,noreferrer") : null;
 
     try {
       const defaultSubject = `Guidance from a fellow ${preferences.campusName} student`;
       const extracted = extractSubjectAndBody(content, defaultSubject);
-      const isEmailTarget =
-        targetChannel === "gmail" || targetChannel === "mailto";
+      const isEmailTarget = targetChannel === "gmail" || targetChannel === "mailto";
 
       const res = await fetch("/api/outreach/handoff", {
         method: "POST",
@@ -500,9 +456,7 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
       });
     } catch {
       popup?.close();
-      setErrorMessage(
-        "Unable to reach the handoff service right now. Please try again."
-      );
+      setErrorMessage("Unable to reach the handoff service right now. Please try again.");
     } finally {
       setIsHandingOff(null);
     }
@@ -515,23 +469,19 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
       ...handoffBanner,
       awaitingConfirmation: false,
     });
-    setToastMessage(
-      `Marked ${alumni.fullName} as Contacted in your Saved Connections.`
-    );
+    setToastMessage(`Marked ${alumni.fullName} as Contacted in your Saved Connections.`);
   };
 
   const softLimit =
     channel === "whatsapp"
       ? 1500
       : channel === "network_note"
-      ? linkedInVariant === "note"
-        ? 300
-        : 1500
-      : 2000;
+        ? linkedInVariant === "note"
+          ? 300
+          : 1500
+        : 2000;
   const isOverHardLimit = content.length > VALIDATION_LIMITS.messageMax;
   const isOverSoftLimit = content.length > softLimit;
-  const hasAnyConsentedChannel =
-    alumni.whatsappConsent || alumni.emailConsent || alumni.linkedinConsent;
 
   return (
     <div className="space-y-6">
@@ -550,9 +500,7 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
         </div>
 
         {savedRecord ? (
-          <Badge tone="teal">
-            Status: {SAVED_STATUS_LABELS[savedRecord.status]}
-          </Badge>
+          <Badge tone="teal">Status: {SAVED_STATUS_LABELS[savedRecord.status]}</Badge>
         ) : null}
       </div>
 
@@ -590,8 +538,8 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
       {alumni.isDemo ? (
         <Alert variant="info" title="Demo Mode handoff notice">
           <p className="text-xs">
-            Demo profiles are fictional. Handoff opens the real app with your draft, but the
-            recipient is a placeholder.
+            Demo profiles are fictional. Handoff opens the real app with your draft, but
+            the recipient is a placeholder.
           </p>
         </Alert>
       ) : null}
@@ -603,9 +551,9 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
             aria-hidden="true"
           />
           <p>
-            AlumniBridge never sends messages automatically on your behalf. Edit the draft in
-            your own voice, ask one focused question, and press Send yourself inside the
-            target app.
+            AlumniBridge never sends messages automatically on your behalf. Edit the draft
+            in your own voice, ask one focused question, and press Send yourself inside
+            the target app.
           </p>
         </div>
       </Alert>
@@ -614,8 +562,8 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
         <CardHeader>
           <CardTitle>Personalised Outreach Composer</CardTitle>
           <CardDescription>
-            Choose channel, tone, and purpose, customize your message, and hand off directly to
-            consented channels.
+            Choose channel, tone, and purpose, customize your message, and hand off
+            directly to consented channels.
           </CardDescription>
         </CardHeader>
 
@@ -743,8 +691,8 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
                 isOverHardLimit
                   ? "font-semibold text-[#B91C1C]"
                   : isOverSoftLimit
-                  ? "font-medium text-[#92400E]"
-                  : "text-[#475569]"
+                    ? "font-medium text-[#92400E]"
+                    : "text-[#475569]"
               }
             >
               {content.length} / {softLimit} recommended characters
@@ -753,8 +701,8 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
                     channel === "whatsapp"
                       ? "WhatsApp URLs"
                       : channel === "network_note"
-                      ? "LinkedIn connection notes"
-                      : "concise emails"
+                        ? "LinkedIn connection notes"
+                        : "concise emails"
                   })`
                 : ""}
             </span>
@@ -803,164 +751,24 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
             </div>
           ) : null}
 
-          {/* One-Tap Send via Row */}
-          <div className="space-y-3 border-t border-slate-100 pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-[#0F172A]">
-                Send via consented channel
-              </p>
-              {alumni.preferredChannel ? (
-                <span className="text-xs text-[#0F766E]">
-                  Preferred by {alumniFirstName}:{" "}
-                  <strong>{preferredLabel(alumni.preferredChannel)}</strong>
-                </span>
-              ) : null}
-            </div>
-
-            {hasAnyConsentedChannel ? (
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {alumni.whatsappConsent ? (
-                    <Button
-                      variant="primary"
-                      size="md"
-                      className="bg-[#15803D] hover:bg-[#166534] text-white"
-                      aria-label="Send this message via WhatsApp"
-                      isLoading={isHandingOff === "whatsapp"}
-                      disabled={!content.trim() || isGenerating || isOverHardLimit}
-                      onClick={() => handleSendVia("whatsapp")}
-                    >
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      Send via WhatsApp
-                    </Button>
-                  ) : null}
-
-                  {alumni.emailConsent ? (
-                    <>
-                      <Button
-                        variant="primary"
-                        size="md"
-                        aria-label="Open this message in Gmail"
-                        isLoading={isHandingOff === "gmail"}
-                        disabled={!content.trim() || isGenerating || isOverHardLimit}
-                        onClick={() => handleSendVia("gmail", "gmail")}
-                      >
-                        <Mail className="h-4 w-4" aria-hidden="true" />
-                        Open in Gmail
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="md"
-                        aria-label="Open this message in default mail app"
-                        isLoading={isHandingOff === "mailto"}
-                        disabled={!content.trim() || isGenerating || isOverHardLimit}
-                        onClick={() => handleSendVia("mailto", "mailto")}
-                      >
-                        Use default mail app
-                      </Button>
-                    </>
-                  ) : null}
-
-                  {alumni.linkedinConsent ? (
-                    <Button
-                      variant="secondary"
-                      size="md"
-                      aria-label="Copy message and open LinkedIn"
-                      isLoading={isHandingOff === "linkedin"}
-                      disabled={!content.trim() || isGenerating || isOverHardLimit}
-                      onClick={() => handleSendVia("linkedin")}
-                    >
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                      Copy and open LinkedIn
-                    </Button>
-                  ) : null}
-                </div>
-
-                {alumni.isDemo && alumni.whatsappConsent ? (
-                  <div className="max-w-sm">
-                    <FieldWrapper
-                      id="demo-test-phone"
-                      label="Test WhatsApp with my own number (optional, session only)"
-                      hint="Held only in memory for testing wa.me; never saved."
-                    >
-                      <TextInput
-                        id="demo-test-phone"
-                        type="tel"
-                        value={demoTestPhone}
-                        onChange={(e) => setDemoTestPhone(e.target.value)}
-                        placeholder="e.g., +91 98765 43210"
-                      />
-                    </FieldWrapper>
-                  </div>
-                ) : null}
-              </div>
-            ) : (
-              <Alert variant="warning" title="No external channels opted in">
-                <p className="text-xs">
-                  This alumnus has not enabled one-tap WhatsApp, Gmail, or LinkedIn
-                  handoffs. You can still copy and track your message below.
-                </p>
-              </Alert>
-            )}
-          </div>
-
-          {/* Post-Handoff Live Confirmation Banner */}
-          {handoffBanner ? (
-            <div
-              role="status"
-              aria-live="polite"
-              className="rounded-xl border border-teal-200 bg-teal-50/90 p-4 space-y-3"
-            >
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#0F766E]"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1 text-sm text-[#0F172A]">
-                  <p className="font-semibold">{handoffBanner.instruction}</p>
-                  {handoffBanner.warnings.length > 0 ? (
-                    <ul className="list-disc pl-4 text-xs text-[#78350F] space-y-0.5">
-                      {handoffBanner.warnings.map((w) => (
-                        <li key={w}>{w}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              </div>
-
-              {handoffBanner.awaitingConfirmation ? (
-                <div className="flex flex-wrap items-center gap-2.5 border-t border-teal-200/80 pt-3">
-                  <span className="text-xs font-semibold text-[#0F172A]">
-                    Did you send it?
-                  </span>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={handleConfirmSent}
-                  >
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    Yes, mark as contacted
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setHandoffBanner({
-                        ...handoffBanner,
-                        awaitingConfirmation: false,
-                      })
-                    }
-                  >
-                    Not yet
-                  </Button>
-                </div>
-              ) : (
-                <p className="text-xs font-medium text-[#15803D]">
-                  Saved connection tracker is up to date.
-                </p>
-              )}
-            </div>
-          ) : null}
+          <SendViaPanel
+            alumni={alumni}
+            alumniFirstName={alumniFirstName}
+            hasDraftContent={Boolean(content.trim())}
+            isGenerating={isGenerating}
+            isOverHardLimit={isOverHardLimit}
+            isHandingOff={isHandingOff}
+            demoTestPhone={demoTestPhone}
+            handoffBanner={handoffBanner}
+            onDemoTestPhoneChange={setDemoTestPhone}
+            onSendVia={handleSendVia}
+            onConfirmSent={handleConfirmSent}
+            onDismissPrompt={() =>
+              setHandoffBanner((prev) =>
+                prev ? { ...prev, awaitingConfirmation: false } : null
+              )
+            }
+          />
         </CardContent>
 
         <CardFooter className="flex flex-wrap items-center justify-between gap-3">
@@ -968,9 +776,7 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() =>
-                requestDraft(channel, tone, purpose, linkedInVariant)
-              }
+              onClick={() => requestDraft(channel, tone, purpose, linkedInVariant)}
               isLoading={isGenerating}
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
@@ -1019,63 +825,10 @@ function OutreachComposerInner({ alumni }: { alumni: PublicAlumniProfile }) {
         </CardFooter>
       </Card>
 
-      {/* Accessible Clipboard Fallback Modal */}
-      {clipboardModalText !== null ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="clipboard-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
-        >
-          <Card className="w-full max-w-lg shadow-xl">
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <CardTitle id="clipboard-modal-title">
-                Copy Message Manually
-              </CardTitle>
-              <button
-                type="button"
-                aria-label="Close manual copy dialog"
-                onClick={() => setClipboardModalText(null)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 cursor-pointer"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-xs text-[#475569]">
-                Automatic clipboard access was blocked by your browser. Select and copy
-                the text below before pasting on LinkedIn.
-              </p>
-              <TextArea
-                ref={clipboardTextareaRef}
-                rows={6}
-                readOnly
-                value={clipboardModalText}
-                aria-label="Message text to copy"
-              />
-            </CardContent>
-            <CardFooter className="flex justify-end gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  clipboardTextareaRef.current?.focus();
-                  clipboardTextareaRef.current?.select();
-                }}
-              >
-                Select all
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setClipboardModalText(null)}
-              >
-                Done
-              </Button>
-            </CardFooter>
-          </Card>
-        </div>
-      ) : null}
+      <ManualCopyModal
+        text={clipboardModalText}
+        onClose={() => setClipboardModalText(null)}
+      />
 
       <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
     </div>

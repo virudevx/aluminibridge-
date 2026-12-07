@@ -36,9 +36,7 @@ describe("Outreach Deep-Link Handoff Builders (Section 10)", () => {
   it("4. buildWhatsAppLink with null phone produces wa.me/?text= and a warning", () => {
     const res = buildWhatsAppLink("Hello Riya, quick question.", null);
     expect(res.url.startsWith("https://wa.me/?text=")).toBe(true);
-    expect(res.warnings.some((w) => w.includes("No WhatsApp number on file"))).toBe(
-      true
-    );
+    expect(res.warnings.some((w) => w.includes("No WhatsApp number on file"))).toBe(true);
   });
 
   it("5. buildWhatsAppLink output never contains a raw + in the phone segment", () => {
@@ -115,18 +113,18 @@ describe("Outreach Deep-Link Handoff Builders (Section 10)", () => {
   });
 
   it("13. buildHandoff throws HandoffValidationError on undefined, {{, null, or empty message", () => {
-    expect(() =>
-      buildHandoff({ channel: "whatsapp", message: "" })
-    ).toThrow(HandoffValidationError);
-    expect(() =>
-      buildHandoff({ channel: "whatsapp", message: "Hi undefined!" })
-    ).toThrow(HandoffValidationError);
+    expect(() => buildHandoff({ channel: "whatsapp", message: "" })).toThrow(
+      HandoffValidationError
+    );
+    expect(() => buildHandoff({ channel: "whatsapp", message: "Hi undefined!" })).toThrow(
+      HandoffValidationError
+    );
     expect(() =>
       buildHandoff({ channel: "gmail", message: "Hi {{alumniFirstName}}" })
     ).toThrow(HandoffValidationError);
-    expect(() =>
-      buildHandoff({ channel: "linkedin", message: "Hello null" })
-    ).toThrow(HandoffValidationError);
+    expect(() => buildHandoff({ channel: "linkedin", message: "Hello null" })).toThrow(
+      HandoffValidationError
+    );
   });
 
   it("14. Subject line is stripped from the email body when both are supplied", () => {

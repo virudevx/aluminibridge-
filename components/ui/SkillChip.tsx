@@ -139,9 +139,7 @@ export function ChipInput({
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          aria-describedby={
-            error ? `${id}-error` : hint ? `${id}-hint` : undefined
-          }
+          aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
           aria-invalid={Boolean(error) || undefined}
           className={cn(
             "min-h-[44px] flex-1 rounded-lg border bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-slate-400",

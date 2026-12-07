@@ -57,7 +57,10 @@ export function normalizeCompany(value: string | null | undefined): string {
   if (!lowered) return "";
   if (COMPANY_ALIASES[lowered]) return COMPANY_ALIASES[lowered];
 
-  const clean = lowered.replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+  const clean = lowered
+    .replace(/[^a-z0-9\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return COMPANY_ALIASES[clean] ?? clean;
 }
 
@@ -66,7 +69,10 @@ export function normalizeCity(value: string | null | undefined): string {
   if (!lowered) return "";
   if (CITY_ALIASES[lowered]) return CITY_ALIASES[lowered];
 
-  const clean = lowered.replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+  const clean = lowered
+    .replace(/[^a-z0-9\s]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return CITY_ALIASES[clean] ?? clean;
 }
 
@@ -87,17 +93,23 @@ export function inferRoleFamily(
   for (const [family, titles] of Object.entries(ROLE_FAMILY_DICTIONARY) as Array<
     [RoleFamily, string[]]
   >) {
-    if (
-      titles.some((t) => normalizeRoleTitle(t) === normalized)
-    ) {
+    if (titles.some((t) => normalizeRoleTitle(t) === normalized)) {
       return family;
     }
   }
 
-  if (normalized.includes("frontend") || normalized.includes("react") || normalized.includes("ui engineer")) {
+  if (
+    normalized.includes("frontend") ||
+    normalized.includes("react") ||
+    normalized.includes("ui engineer")
+  ) {
     return "frontend";
   }
-  if (normalized.includes("backend") || normalized.includes("api") || normalized.includes("server")) {
+  if (
+    normalized.includes("backend") ||
+    normalized.includes("api") ||
+    normalized.includes("server")
+  ) {
     return "backend";
   }
   if (normalized.includes("full stack") || normalized.includes("software")) {
@@ -106,13 +118,21 @@ export function inferRoleFamily(
   if (normalized.includes("analytics") || normalized.includes("analyst")) {
     return "data_analysis";
   }
-  if (normalized.includes("data scien") || normalized.includes("machine learning") || normalized.includes("ml ")) {
+  if (
+    normalized.includes("data scien") ||
+    normalized.includes("machine learning") ||
+    normalized.includes("ml ")
+  ) {
     return "data_science";
   }
   if (normalized.includes("product manager") || normalized.includes("apm")) {
     return "product";
   }
-  if (normalized.includes("designer") || normalized.includes("ux") || normalized.includes("ui")) {
+  if (
+    normalized.includes("designer") ||
+    normalized.includes("ux") ||
+    normalized.includes("ui")
+  ) {
     return "design";
   }
   if (

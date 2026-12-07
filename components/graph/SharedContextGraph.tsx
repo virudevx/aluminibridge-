@@ -28,7 +28,8 @@ export function SharedContextGraph({
             Shared-Context Warm-Intro Graph
           </h3>
           <p className="text-xs text-[#475569]">
-            Shows verified shared career context—not an implied personal mutual acquaintance.
+            Shows verified shared career context—not an implied personal mutual
+            acquaintance.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -100,17 +101,9 @@ export function SharedContextGraph({
               fontSize="12.5"
               fontWeight="700"
             >
-              {studentName.length > 18
-                ? `${studentName.slice(0, 17)}…`
-                : studentName}
+              {studentName.length > 18 ? `${studentName.slice(0, 17)}…` : studentName}
             </text>
-            <text
-              x="74"
-              y="62"
-              textAnchor="middle"
-              fill="#CBD5E1"
-              fontSize="10"
-            >
+            <text x="74" y="62" textAnchor="middle" fill="#CBD5E1" fontSize="10">
               {studentContext.length > 22
                 ? `${studentContext.slice(0, 21)}…`
                 : studentContext}
@@ -152,9 +145,7 @@ export function SharedContextGraph({
                   fontSize="11.5"
                   fontWeight="600"
                 >
-                  {path.label.length > 24
-                    ? `${path.label.slice(0, 23)}…`
-                    : path.label}
+                  {path.label.length > 24 ? `${path.label.slice(0, 23)}…` : path.label}
                 </text>
               </g>
             );
@@ -188,17 +179,9 @@ export function SharedContextGraph({
               fontSize="12.5"
               fontWeight="700"
             >
-              {alumniName.length > 18
-                ? `${alumniName.slice(0, 17)}…`
-                : alumniName}
+              {alumniName.length > 18 ? `${alumniName.slice(0, 17)}…` : alumniName}
             </text>
-            <text
-              x="74"
-              y="62"
-              textAnchor="middle"
-              fill="#EFF6FF"
-              fontSize="10"
-            >
+            <text x="74" y="62" textAnchor="middle" fill="#EFF6FF" fontSize="10">
               {alumniContext.length > 22
                 ? `${alumniContext.slice(0, 21)}…`
                 : alumniContext}
