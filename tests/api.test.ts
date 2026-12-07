@@ -48,8 +48,11 @@ describe("API Route Contracts (Section 21.3)", () => {
     }
 
     const raw = JSON.stringify(data);
+    expect(raw).not.toContain("@example.com");
     expect(raw).not.toContain("example.invalid");
     expect(raw).not.toContain("preferredContactMethod");
+    expect(raw).not.toContain("whatsappNumber");
+    expect(raw).not.toContain("linkedinUrl");
   });
 
   it("never returns hidden alumni in match results and rejects hidden alumni on outreach", async () => {

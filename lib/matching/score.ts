@@ -30,10 +30,17 @@ import type {
 } from "@/lib/matching/types";
 
 function toSafePublicAlumni(alumnus: AlumniProfile): PublicAlumniProfile {
-  const { email: _email, preferredContactMethod: _method, ...publicFields } =
-    alumnus;
+  const {
+    email: _email,
+    preferredContactMethod: _method,
+    whatsappNumber: _whatsapp,
+    linkedinUrl: _linkedin,
+    ...publicFields
+  } = alumnus;
   void _email;
   void _method;
+  void _whatsapp;
+  void _linkedin;
   return publicFields;
 }
 

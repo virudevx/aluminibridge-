@@ -3,6 +3,7 @@
 import { DEMO_STUDENT_PREFERENCES } from "@/lib/demo-data/student";
 import type {
   AlumniJoinSubmission,
+  HandoffChannel,
   MatchFeedback,
   OutreachChannel,
   OutreachTone,
@@ -93,6 +94,8 @@ export function upsertSavedMatch(input: {
   reasons: string[];
   sharedSkills: string[];
   status: SavedMatchStatus;
+  lastChannel?: HandoffChannel | null;
+  contactedAt?: string | null;
   draftContent?: string;
   draftChannel?: OutreachChannel;
   draftTone?: OutreachTone;
@@ -102,12 +105,20 @@ export function upsertSavedMatch(input: {
   const idx = existingList.findIndex((item) => item.alumniId === input.alumniId);
 
   if (idx >= 0) {
+    const existing = existingList[idx];
+    const resolvedContactedAt =
+      input.contactedAt ??
+      existing.contactedAt ??
+      (input.status === "contacted" ? now : null);
     const updated: SavedMatch = {
-      ...existingList[idx],
+      ...existing,
       ...input,
-      draftContent: input.draftContent ?? existingList[idx].draftContent,
-      draftChannel: input.draftChannel ?? existingList[idx].draftChannel,
-      draftTone: input.draftTone ?? existingList[idx].draftTone,
+      lastChannel:
+        input.lastChannel !== undefined ? input.lastChannel : existing.lastChannel,
+      contactedAt: resolvedContactedAt,
+      draftContent: input.draftContent ?? existing.draftContent,
+      draftChannel: input.draftChannel ?? existing.draftChannel,
+      draftTone: input.draftTone ?? existing.draftTone,
       updatedAt: now,
     };
     const next = [...existingList];
@@ -120,6 +131,9 @@ export function upsertSavedMatch(input: {
     id: `saved-${input.alumniId}`,
     studentProfileId: "demo-student",
     ...input,
+    lastChannel: input.lastChannel ?? null,
+    contactedAt:
+      input.contactedAt ?? (input.status === "contacted" ? now : null),
     createdAt: now,
     updatedAt: now,
   };
@@ -129,16 +143,24 @@ export function upsertSavedMatch(input: {
 
 export function updateSavedMatchStatus(
   alumniId: string,
-  status: SavedMatchStatus
+  status: SavedMatchStatus,
+  lastChannel?: HandoffChannel | null
 ): SavedMatch | null {
   const existingList = listSavedMatches();
   const idx = existingList.findIndex((item) => item.alumniId === alumniId);
   if (idx < 0) return null;
 
+  const existing = existingList[idx];
+  const now = new Date().toISOString();
   const updated: SavedMatch = {
-    ...existingList[idx],
+    ...existing,
     status,
-    updatedAt: new Date().toISOString(),
+    lastChannel: lastChannel !== undefined ? lastChannel : existing.lastChannel,
+    contactedAt:
+      status === "contacted" && !existing.contactedAt
+        ? now
+        : existing.contactedAt ?? null,
+    updatedAt: now,
   };
   const next = [...existingList];
   next[idx] = updated;

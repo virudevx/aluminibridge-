@@ -37,6 +37,12 @@ function makeAlumnus(overrides: Partial<AlumniProfile>): AlumniProfile {
     isVerified: true,
     visibility: "visible",
     preferredContactMethod: "Portal relay (private)",
+    whatsappNumber: null,
+    whatsappConsent: true,
+    emailConsent: true,
+    linkedinUrl: null,
+    linkedinConsent: true,
+    preferredChannel: "email",
     isDemo: true,
     ...overrides,
   };
@@ -222,8 +228,11 @@ describe("Explainable Matching Engine (Section 21.1)", () => {
 
     // Ensure private fields are stripped
     const serialized = JSON.stringify(result);
+    expect(serialized).not.toContain("@example.com");
     expect(serialized).not.toContain("example.invalid");
     expect(serialized).not.toContain("preferredContactMethod");
+    expect(serialized).not.toContain("whatsappNumber");
+    expect(serialized).not.toContain("linkedinUrl");
   });
 
   it("13. triggers closest-available recovery suggestions when no candidate scores above 35", () => {

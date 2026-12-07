@@ -49,10 +49,24 @@ export const matchingObjectiveValues = [
 export const savedStatusValues = [
   "saved",
   "draft_prepared",
+  "opened_in_channel",
   "contacted",
   "replied",
   "follow_up_needed",
   "closed",
+] as const;
+
+export const preferredHandoffChannelValues = [
+  "whatsapp",
+  "email",
+  "linkedin",
+] as const;
+
+export const handoffChannelValues = [
+  "whatsapp",
+  "gmail",
+  "mailto",
+  "linkedin",
 ] as const;
 
 export const outreachChannelValues = ["email", "network_note", "whatsapp"] as const;
@@ -267,9 +281,11 @@ const scoreBreakdownSchema = z.object({
 
 export const interactionRequestSchema = z.object({
   studentProfileId: z.string().trim().min(1).max(80).optional().default("demo-student"),
+  savedMatchId: z.string().trim().max(80).optional(),
   alumniId: z.string().trim().min(1, "Alumni identifier is required.").max(80),
   score: z.coerce.number().int().min(0).max(100),
   status: z.enum(savedStatusValues),
+  channel: z.enum(handoffChannelValues).optional(),
   breakdown: scoreBreakdownSchema.optional(),
   reasons: z.array(z.string().max(240)).max(5).optional(),
   sharedSkills: z.array(z.string().max(60)).max(25).optional(),
@@ -285,6 +301,19 @@ export const interactionRequestSchema = z.object({
       reason: z.string().max(240).optional(),
     })
     .optional(),
+});
+
+export const handoffRequestSchema = z.object({
+  studentProfileId: z.string().trim().min(1).max(80).optional().default("demo-student"),
+  alumniId: z.string().trim().min(1, "Alumni identifier is required.").max(80),
+  savedMatchId: z.string().trim().max(80).optional(),
+  channel: z.enum(handoffChannelValues),
+  message: z
+    .string()
+    .max(VALIDATION_LIMITS.messageMax, "Message must be 2,000 characters or fewer."),
+  subject: z.string().trim().max(180).optional(),
+  emailClient: z.enum(["gmail", "mailto"]).optional(),
+  demoTestPhone: z.string().trim().max(30).optional(),
 });
 
 export const alumniJoinSchema = z.object({
@@ -334,6 +363,12 @@ export const alumniJoinSchema = z.object({
     .string()
     .transform((v) => collapseSpaces(v))
     .pipe(z.string().min(2, "Preferred contact method is required.").max(80)),
+  whatsappConsent: z.boolean().optional().default(false),
+  whatsappNumber: z.string().trim().max(30).optional().default(""),
+  emailConsent: z.boolean().optional().default(false),
+  linkedinConsent: z.boolean().optional().default(false),
+  linkedinUrl: z.string().trim().max(240).optional().default(""),
+  preferredChannel: z.enum(preferredHandoffChannelValues).nullable().optional().default(null),
   isAvailable: z.boolean().default(true),
   visibilityConsent: z.literal(true, {
     error: "Explicit profile visibility consent is required.",

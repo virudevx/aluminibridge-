@@ -30,6 +30,7 @@ import { Toast } from "@/components/ui/Toast";
 const STATUS_TONE: Record<SavedMatchStatus, BadgeTone> = {
   saved: "neutral",
   draft_prepared: "blue",
+  opened_in_channel: "warning",
   contacted: "teal",
   replied: "success",
   follow_up_needed: "warning",
@@ -39,6 +40,7 @@ const STATUS_TONE: Record<SavedMatchStatus, BadgeTone> = {
 const ALL_STATUSES: SavedMatchStatus[] = [
   "saved",
   "draft_prepared",
+  "opened_in_channel",
   "contacted",
   "replied",
   "follow_up_needed",

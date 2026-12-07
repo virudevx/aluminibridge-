@@ -1,13 +1,34 @@
-import type { AlumniProfile, PublicAlumniProfile } from "@/lib/types/domain";
+import type {
+  AlumniProfile,
+  PreferredHandoffChannel,
+  PublicAlumniProfile,
+} from "@/lib/types/domain";
 
 const DEMO_CAMPUS = "Sahyadri Institute of Technology (Demo Campus)";
 
+type BaseDemoAlumnus = Omit<
+  AlumniProfile,
+  | "whatsappNumber"
+  | "whatsappConsent"
+  | "emailConsent"
+  | "linkedinUrl"
+  | "linkedinConsent"
+  | "preferredChannel"
+>;
+
+const NO_CONSENT_IDS = new Set(["demo-alumni-22", "demo-alumni-23"]);
+const PREFERRED_CYCLE: PreferredHandoffChannel[] = [
+  "email",
+  "whatsapp",
+  "linkedin",
+];
+
 /**
  * Fictional demonstration alumni records (28 entries).
- * Private contact fields (`email`, `preferredContactMethod`) exist only in server memory
- * and are stripped by `toPublicAlumni` before leaving server boundaries.
+ * Private contact fields (`email`, `preferredContactMethod`, `whatsappNumber`, `linkedinUrl`)
+ * exist only in server memory and are stripped by `toPublicAlumni` before leaving server boundaries.
  */
-export const DEMO_ALUMNI: AlumniProfile[] = [
+const RAW_DEMO_ALUMNI: BaseDemoAlumnus[] = [
   {
     id: "demo-alumni-01",
     profileId: "profile-alumni-01",
@@ -739,10 +760,37 @@ export const DEMO_ALUMNI: AlumniProfile[] = [
   },
 ];
 
+export const DEMO_ALUMNI: AlumniProfile[] = RAW_DEMO_ALUMNI.map((item, idx) => {
+  const noConsent = NO_CONSENT_IDS.has(item.id);
+  const demoEmail = item.email
+    .replace(/^demo\./, "")
+    .replace(/@example\.invalid$/, ".demo@example.com");
+
+  return {
+    ...item,
+    email: demoEmail,
+    whatsappNumber: null,
+    whatsappConsent: !noConsent,
+    emailConsent: !noConsent,
+    linkedinUrl: null,
+    linkedinConsent: !noConsent,
+    preferredChannel: noConsent
+      ? null
+      : PREFERRED_CYCLE[idx % PREFERRED_CYCLE.length],
+  };
+});
+
 export function toPublicAlumni(alumnus: AlumniProfile): PublicAlumniProfile {
-  const { email: _privateEmail, preferredContactMethod: _privateMethod, ...publicFields } =
-    alumnus;
+  const {
+    email: _privateEmail,
+    preferredContactMethod: _privateMethod,
+    whatsappNumber: _privateWhatsapp,
+    linkedinUrl: _privateLinkedin,
+    ...publicFields
+  } = alumnus;
   void _privateEmail;
   void _privateMethod;
+  void _privateWhatsapp;
+  void _privateLinkedin;
   return publicFields;
 }

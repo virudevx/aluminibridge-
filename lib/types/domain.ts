@@ -78,6 +78,18 @@ export interface StudentPreferences {
 
 export type AlumniVisibility = "visible" | "hidden";
 
+export type PreferredHandoffChannel = "whatsapp" | "email" | "linkedin";
+
+export type HandoffChannel = "whatsapp" | "gmail" | "mailto" | "linkedin";
+
+export type OutreachEventOutcome =
+  | "link_generated"
+  | "opened"
+  | "confirmed_sent"
+  | "refused_capacity"
+  | "refused_rate_limit"
+  | "refused_no_consent";
+
 export interface AlumniProfile {
   id: string;
   profileId: string;
@@ -105,12 +117,20 @@ export interface AlumniProfile {
   visibility: AlumniVisibility;
   /** Private field: never returned in public/client responses */
   preferredContactMethod: string;
+  /** Private field: never returned in public/client responses */
+  whatsappNumber: string | null;
+  whatsappConsent: boolean;
+  emailConsent: boolean;
+  /** Private field: never returned in public/client responses */
+  linkedinUrl: string | null;
+  linkedinConsent: boolean;
+  preferredChannel: PreferredHandoffChannel | null;
   isDemo: boolean;
 }
 
 export type PublicAlumniProfile = Omit<
   AlumniProfile,
-  "email" | "preferredContactMethod"
+  "email" | "preferredContactMethod" | "whatsappNumber" | "linkedinUrl"
 >;
 
 export interface SharedGraphPath {
@@ -159,6 +179,7 @@ export interface MatchResponse {
 export type SavedMatchStatus =
   | "saved"
   | "draft_prepared"
+  | "opened_in_channel"
   | "contacted"
   | "replied"
   | "follow_up_needed"
@@ -177,11 +198,23 @@ export interface SavedMatch {
   reasons: string[];
   sharedSkills: string[];
   status: SavedMatchStatus;
+  lastChannel?: HandoffChannel | null;
+  contactedAt?: string | null;
   draftContent?: string;
   draftChannel?: OutreachChannel;
   draftTone?: OutreachTone;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface OutreachEvent {
+  id: string;
+  studentProfileId: string;
+  alumniProfileId: string;
+  savedMatchId?: string | null;
+  channel: HandoffChannel;
+  outcome: OutreachEventOutcome;
+  createdAt: string;
 }
 
 export type OutreachChannel = "email" | "network_note" | "whatsapp";
@@ -234,6 +267,10 @@ export interface AlumniJoinSubmission {
   monthlyCapacity: number;
   isAvailable: boolean;
   visibilityConsent: boolean;
+  whatsappConsent?: boolean;
+  emailConsent?: boolean;
+  linkedinConsent?: boolean;
+  preferredChannel?: PreferredHandoffChannel | null;
   verificationStatus: "pending_verification";
   bio?: string;
   portfolioUrl?: string;
@@ -256,6 +293,7 @@ export const OBJECTIVE_LABELS: Record<MatchingObjectiveInput, string> = {
 export const SAVED_STATUS_LABELS: Record<SavedMatchStatus, string> = {
   saved: "Saved",
   draft_prepared: "Draft prepared",
+  opened_in_channel: "Opened in channel",
   contacted: "Contacted",
   replied: "Replied",
   follow_up_needed: "Follow-up needed",
